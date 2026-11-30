@@ -1,0 +1,2366 @@
+<!DOCTYPE html>
+<html lang="de" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#070b14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="FC 27 Squad" />
+  <title>FC 27 ULTIMATE SQUAD</title>
+  <!-- PWA Data-URI Manifest -->
+  <link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22FC%2027%20Ultimate%20Squad%22%2C%22short_name%22%3A%22FC%2027%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22orientation%22%3A%22portrait%22%2C%22background_color%22%3A%22%23070b14%22%2C%22theme_color%22%3A%22%23c8ff00%22%7D" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Teko:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Teko', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            fcBg: '#070b14',
+            fcCard: '#0f172a',
+            fcVolt: '#c8ff00',
+            fcCyan: '#00e5ff',
+            fcGold: '#f5c542',
+            fcIcon: '#fff7d6',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      background: radial-gradient(circle at 50% 0%, #121c33 0%, #05080f 100%);
+      color: #f8fafc;
+      font-family: 'Inter', sans-serif;
+      height: 100dvh;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    /* Hochkant Smartphone-Container auf Desktop, vollflächig auf Mobil */
+    #app-shell {
+      width: 100%;
+      max-width: 440px;
+      height: 100dvh;
+      margin: 0 auto;
+      background: #070b14;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    @media (min-width: 500px) {
+      body { display: flex; align-items: center; justify-content: center; }
+      #app-shell {
+        height: min(96dvh, 880px);
+        border-radius: 32px;
+        border: 1.5px solid rgba(200, 255, 0, 0.22);
+        box-shadow: 0 25px 80px rgba(0, 0, 0, 0.85), 0 0 40px rgba(200, 255, 0, 0.08);
+      }
+    }
+
+    /* Scrollbar verstecken für cleanen App-Look */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* FC 27 Karten-Wappenform */
+    .fc-shield {
+      clip-path: polygon(50% 0%, 94% 8%, 100% 20%, 96% 84%, 50% 100%, 4% 84%, 0% 20%, 6% 8%);
+      position: relative;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .fc-shield-bronze {
+      background: linear-gradient(155deg, #a66a38 0%, #6b3f1d 45%, #3d210d 100%);
+      color: #fff3e6;
+    }
+    .fc-shield-silver {
+      background: linear-gradient(155deg, #e2e8f0 0%, #94a3b8 50%, #475569 100%);
+      color: #0f172a;
+    }
+    .fc-shield-gold {
+      background: linear-gradient(155deg, #ffe787 0%, #d4a017 48%, #7a5406 100%);
+      color: #1c1302;
+    }
+    .fc-shield-walkout {
+      background: linear-gradient(155deg, #1b2a4a 0%, #0d1629 45%, #09111f 70%, #c8ff00 140%);
+      color: #f8fafc;
+      box-shadow: inset 0 0 24px rgba(200, 255, 0, 0.35);
+    }
+    .fc-shield-icon {
+      background: linear-gradient(155deg, #ffffff 0%, #fff4cc 40%, #d9b86c 78%, #8f6b29 100%);
+      color: #1f1605;
+    }
+    .fc-shield-dummy {
+      background: linear-gradient(155deg, #27303f 0%, #141a24 100%);
+      color: #94a3b8;
+    }
+
+    /* Spielfeld-Rasenmuster */
+    .pitch-bg {
+      background:
+        repeating-linear-gradient(
+          180deg,
+          rgba(16, 85, 48, 0.85) 0px,
+          rgba(16, 85, 48, 0.85) 26px,
+          rgba(12, 68, 38, 0.9) 26px,
+          rgba(12, 68, 38, 0.9) 52px
+        );
+      box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Animationen */
+    @keyframes popIn {
+      0% { transform: scale(0.75) translateY(18px); opacity: 0; }
+      70% { transform: scale(1.04) translateY(-2px); opacity: 1; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .anim-pop { animation: popIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    @keyframes cardFlipReveal {
+      0% { transform: perspective(900px) rotateY(90deg) scale(0.7); opacity: 0; }
+      60% { transform: perspective(900px) rotateY(-8deg) scale(1.06); opacity: 1; }
+      100% { transform: perspective(900px) rotateY(0deg) scale(1); opacity: 1; }
+    }
+    .anim-reveal { animation: cardFlipReveal 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+    @keyframes shimmer {
+      0% { transform: translateX(-120%) skewX(-20deg); }
+      100% { transform: translateX(220%) skewX(-20deg); }
+    }
+    .card-shimmer::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.28), transparent);
+      animation: shimmer 2.8s infinite;
+      pointer-events: none;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 12px rgba(200, 255, 0, 0.35); }
+      50% { box-shadow: 0 0 26px rgba(200, 255, 0, 0.75); }
+    }
+    .volt-glow { animation: pulseGlow 2.2s infinite; }
+  </style>
+</head>
+<body>
+  <div id="app-shell">
+    <!-- Top Header -->
+    <header class="shrink-0 px-4 pt-3 pb-2.5 bg-gradient-to-b from-[#0d1526] to-[#070b14] border-b border-white/10 flex items-center justify-between z-20">
+      <div class="flex items-center gap-2.5">
+        <div id="header-avatar" class="w-9 h-9 rounded-full border-2 border-fcVolt overflow-hidden bg-slate-900 shrink-0 cursor-pointer" onclick="switchTab('start')"></div>
+        <div class="leading-tight">
+          <div class="flex items-center gap-1.5">
+            <span id="header-club-name" class="font-extrabold text-sm tracking-tight text-white truncate max-w-[130px]">FC 27 Club</span>
+            <span class="px-1.5 py-0.5 text-[10px] font-black rounded bg-fcVolt text-black">OVR <span id="header-ovr">50</span></span>
+          </div>
+          <div class="text-[10px] text-slate-400 font-medium">FC 27 ULTIMATE SQUAD</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <div class="flex items-center gap-1.5 bg-slate-900/90 border border-fcGold/40 px-2.5 py-1 rounded-full">
+          <span class="w-4 h-4 rounded-full bg-gradient-to-br from-yellow-300 to-amber-600 text-[10px] font-black text-black flex items-center justify-center">C</span>
+          <span id="header-coins" class="text-xs font-extrabold text-fcGold tabular-nums">150.000</span>
+        </div>
+        <button id="sound-toggle" onclick="toggleSound()" class="w-8 h-8 rounded-full bg-slate-800/80 border border-white/10 flex items-center justify-center text-slate-300 hover:text-fcVolt active:scale-95 transition" title="Sound an/aus">
+          <span id="sound-icon">🔊</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Viewport -->
+    <main id="main-content" class="flex-1 overflow-y-auto no-scrollbar pb-24 relative"></main>
+
+    <!-- Bottom 5-Tab Navigation -->
+    <nav class="shrink-0 absolute bottom-0 inset-x-0 bg-[#0b1120]/95 backdrop-blur-md border-t border-white/10 px-1.5 py-1.5 z-30">
+      <div class="grid grid-cols-5 gap-1">
+        <button data-tab="start" onclick="switchTab('start')" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition">
+          <span class="text-lg leading-none mb-0.5">🏠</span>
+          <span class="text-[10px] font-bold">Start</span>
+        </button>
+        <button data-tab="team" onclick="switchTab('team')" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition">
+          <span class="text-lg leading-none mb-0.5">⚽</span>
+          <span class="text-[10px] font-bold">Team</span>
+        </button>
+        <button data-tab="packs" onclick="switchTab('packs')" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition">
+          <span class="text-lg leading-none mb-0.5">🎁</span>
+          <span class="text-[10px] font-bold">Packs</span>
+        </button>
+        <button data-tab="sbc" onclick="switchTab('sbc')" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition">
+          <span class="text-lg leading-none mb-0.5">🔄</span>
+          <span class="text-[10px] font-bold">Umtausch</span>
+        </button>
+        <button data-tab="market" onclick="switchTab('market')" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition">
+          <span class="text-lg leading-none mb-0.5">🛒</span>
+          <span class="text-[10px] font-bold">Markt</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Modal Overlay Container -->
+    <div id="modal-root" class="hidden absolute inset-0 z-40 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-3"></div>
+
+    <!-- Fullscreen Pack Opening & 60fps Tunnel Walkout Overlay -->
+    <div id="walkout-overlay" class="hidden absolute inset-0 z-50 bg-[#04070e] flex flex-col items-center justify-center overflow-hidden">
+      <canvas id="walkout-canvas" class="absolute inset-0 w-full h-full"></canvas>
+      <div id="walkout-stage" class="relative z-10 w-full h-full flex flex-col items-center justify-center p-5 text-center"></div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-root" class="pointer-events-none absolute top-16 inset-x-4 z-50 flex flex-col items-center gap-2"></div>
+  </div>
+
+<script>
+/* ============================================================================
+   1. AUDIO ENGINE (Web Audio API – keine externen URLs)
+   ============================================================================ */
+const AudioFX = {
+  ctx: null,
+  enabled: true,
+  init() {
+    if (!this.ctx && (window.AudioContext || window.webkitAudioContext)) {
+      this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+  },
+  playTone(freq, dur, type = 'sine', vol = 0.08, delay = 0) {
+    if (!this.enabled) return;
+    try {
+      this.init();
+      const now = this.ctx.currentTime + delay;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(vol, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.02);
+    } catch (e) {}
+  },
+  click() { this.playTone(540, 0.06, 'triangle', 0.05); },
+  coin() { this.playTone(980, 0.09, 'sine', 0.07); this.playTone(1320, 0.14, 'sine', 0.07, 0.07); },
+  whoosh() {
+    if (!this.enabled) return;
+    try {
+      this.init();
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(90, now);
+      osc.frequency.exponentialRampToValueAtTime(340, now + 0.45);
+      gain.gain.setValueAtTime(0.05, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+      osc.connect(gain); gain.connect(this.ctx.destination);
+      osc.start(now); osc.stop(now + 0.55);
+    } catch (e) {}
+  },
+  walkoutStep(step) {
+    const notes = [180, 240, 320, 480];
+    this.playTone(notes[step % 4], 0.28, 'sawtooth', 0.07);
+    this.playTone(notes[step % 4] * 1.5, 0.22, 'triangle', 0.05, 0.04);
+  },
+  reveal(isIcon) {
+    const chord = isIcon ? [523, 659, 784, 1046] : [440, 554, 659, 880];
+    chord.forEach((f, i) => this.playTone(f, 0.55, 'triangle', 0.08, i * 0.05));
+  }
+};
+
+/* ============================================================================
+   2. METADATEN: NATIONEN, VEREINE, LIGEN & AUFSTELLUNGEN
+   ============================================================================ */
+const NATIONS = {
+  DE: { name: 'Deutschland', flag: '🇩🇪' },
+  ES: { name: 'Spanien', flag: '🇪🇸' },
+  FR: { name: 'Frankreich', flag: '🇫🇷' },
+  EN: { name: 'England', flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿' },
+  BR: { name: 'Brasilien', flag: '🇧🇷' },
+  AR: { name: 'Argentinien', flag: '🇦🇷' },
+  PT: { name: 'Portugal', flag: '🇵🇹' },
+  IT: { name: 'Italien', flag: '🇮🇹' },
+  NL: { name: 'Niederlande', flag: '🇳🇱' },
+  BE: { name: 'Belgien', flag: '🇧🇪' },
+  NO: { name: 'Norwegen', flag: '🇳🇴' },
+  EG: { name: 'Ägypten', flag: '🇪🇬' },
+  UY: { name: 'Uruguay', flag: '🇺🇾' },
+  HR: { name: 'Kroatien', flag: '🇭🇷' },
+  PL: { name: 'Polen', flag: '🇵🇱' },
+  MA: { name: 'Marokko', flag: '🇲🇦' },
+  CH: { name: 'Schweiz', flag: '🇨🇭' },
+  AT: { name: 'Österreich', flag: '🇦🇹' },
+  CO: { name: 'Kolumbien', flag: '🇨🇴' },
+  KR: { name: 'Südkorea', flag: '🇰🇷' },
+  NG: { name: 'Nigeria', flag: '🇳🇬' },
+  CA: { name: 'Kanada', flag: '🇨🇦' },
+  SE: { name: 'Schweden', flag: '🇸🇪' },
+  SI: { name: 'Slowenien', flag: '🇸🇮' },
+  DK: { name: 'Dänemark', flag: '🇩🇰' },
+  JP: { name: 'Japan', flag: '🇯🇵' },
+  US: { name: 'USA', flag: '🇺🇸' },
+  SN: { name: 'Senegal', flag: '🇸🇳' },
+  CI: { name: 'Elfenbeinküste', flag: '🇨🇮' },
+  EC: { name: 'Ecuador', flag: '🇪🇨' },
+  GH: { name: 'Ghana', flag: '🇬🇭' },
+  RU: { name: 'Russland', flag: '🇷🇺' },
+  GE: { name: 'Georgien', flag: '🇬🇪' },
+  UA: { name: 'Ukraine', flag: '🇺🇦' },
+  SCT: { name: 'Schottland', flag: '🏴󠁧󠁢󠁳󠁣󠁴󠁿' },
+  RS: { name: 'Serbien', flag: '🇷🇸' },
+  TR: { name: 'Türkei', flag: '🇹🇷' }
+};
+
+const CLUBS = {
+  'Real Madrid': { abbr: 'RMA', c1: '#ffffff', c2: '#d4a017' },
+  'FC Barcelona': { abbr: 'BAR', c1: '#a50044', c2: '#004d98' },
+  'Man City': { abbr: 'MCI', c1: '#6cabdd', c2: '#1c2c5b' },
+  'Arsenal': { abbr: 'ARS', c1: '#ef0107', c2: '#ffffff' },
+  'Liverpool': { abbr: 'LIV', c1: '#c8102e', c2: '#f6eb61' },
+  'FC Bayern': { abbr: 'BAY', c1: '#dc052d', c2: '#ffffff' },
+  'Leverkusen': { abbr: 'B04', c1: '#e32221', c2: '#111111' },
+  'BVB': { abbr: 'BVB', c1: '#fde100', c2: '#111111' },
+  'PSG': { abbr: 'PSG', c1: '#004170', c2: '#da291c' },
+  'Inter': { abbr: 'INT', c1: '#010e80', c2: '#000000' },
+  'AC Milan': { abbr: 'ACM', c1: '#fb090b', c2: '#111111' },
+  'Juventus': { abbr: 'JUV', c1: '#ffffff', c2: '#111111' },
+  'Atlético': { abbr: 'ATM', c1: '#cb3524', c2: '#272e61' },
+  'Chelsea': { abbr: 'CHE', c1: '#034694', c2: '#ffffff' },
+  'Man United': { abbr: 'MUN', c1: '#da291c', c2: '#fbe122' },
+  'Tottenham': { abbr: 'TOT', c1: '#ffffff', c2: '#132257' },
+  'Newcastle': { abbr: 'NEW', c1: '#241f20', c2: '#ffffff' },
+  'Aston Villa': { abbr: 'AVL', c1: '#670e36', c2: '#95bfe5' },
+  'RB Leipzig': { abbr: 'RBL', c1: '#dd0741', c2: '#ffffff' },
+  'Stuttgart': { abbr: 'VFB', c1: '#ffffff', c2: '#e32219' },
+  'Frankfurt': { abbr: 'SGE', c1: '#e1000f', c2: '#111111' },
+  'Napoli': { abbr: 'NAP', c1: '#12a0d7', c2: '#ffffff' },
+  'AS Roma': { abbr: 'ROM', c1: '#8e1f2f', c2: '#f0bc42' },
+  'Atalanta': { abbr: 'ATA', c1: '#1e71b8', c2: '#111111' },
+  'Sporting CP': { abbr: 'SCP', c1: '#008057', c2: '#ffffff' },
+  'Benfica': { abbr: 'SLB', c1: '#e41b17', c2: '#ffffff' },
+  'FC Porto': { abbr: 'FCP', c1: '#00428c', c2: '#ffffff' },
+  'Ajax': { abbr: 'AJA', c1: '#d2122e', c2: '#ffffff' },
+  'Al-Nassr': { abbr: 'ALN', c1: '#facc15', c2: '#1d4ed8' },
+  'Inter Miami': { abbr: 'MIA', c1: '#f7b5cd', c2: '#111111' },
+  'Freiburg': { abbr: 'SCF', c1: '#e30613', c2: '#111111' },
+  'Gladbach': { abbr: 'BMG', c1: '#ffffff', c2: '#111111' },
+  'Mainz 05': { abbr: 'M05', c1: '#c3141e', c2: '#ffffff' },
+  'Bremen': { abbr: 'SVW', c1: '#1d9053', c2: '#ffffff' },
+  'Wolfsburg': { abbr: 'WOB', c1: '#65b32e', c2: '#ffffff' },
+  'Augsburg': { abbr: 'FCA', c1: '#ba3733', c2: '#1e6e3e' },
+  'Union Berlin': { abbr: 'FCU', c1: '#d4011d', c2: '#f7d117' },
+  'Athletic Club': { abbr: 'ATH', c1: '#ee2523', c2: '#ffffff' },
+  'Real Sociedad': { abbr: 'RSO', c1: '#0067b1', c2: '#ffffff' },
+  'Villarreal': { abbr: 'VIL', c1: '#ffe667', c2: '#005187' },
+  'Brighton': { abbr: 'BHA', c1: '#0057b8', c2: '#ffffff' },
+  'West Ham': { abbr: 'WHU', c1: '#7a263a', c2: '#1bb1e7' },
+  'Crystal Palace': { abbr: 'CRY', c1: '#1b458f', c2: '#c4122e' },
+  'Fulham': { abbr: 'FUL', c1: '#ffffff', c2: '#111111' },
+  'Bournemouth': { abbr: 'BOU', c1: '#da291c', c2: '#111111' },
+  'Brentford': { abbr: 'BRE', c1: '#e30613', c2: '#ffffff' },
+  'Everton': { abbr: 'EVE', c1: '#003399', c2: '#ffffff' },
+  'Marseille': { abbr: 'OM', c1: '#2faee0', c2: '#ffffff' },
+  'Monaco': { abbr: 'ASM', c1: '#e51b22', c2: '#ffffff' },
+  'Lyon': { abbr: 'OL', c1: '#ffffff', c2: '#14387f' },
+  'Lille': { abbr: 'LOS', c1: '#e01e13', c2: '#112244' },
+  'DFB Team': { abbr: 'DFB', c1: '#ffffff', c2: '#111111' },
+  'ICONS': { abbr: 'ICO', c1: '#fff7d6', c2: '#b8860b' }
+};
+
+const LEAGUES = {
+  'Premier League': 'PL',
+  'LaLiga': 'LAL',
+  'Bundesliga': 'BL',
+  'Serie A': 'SA',
+  'Ligue 1': 'L1',
+  'Liga Portugal': 'LP',
+  'Eredivisie': 'ERE',
+  'MLS / SPL': 'INT',
+  'ICONS': 'ICON'
+};
+
+// 9 Aufstellungen: 3 Start, 6 freischaltbar in Packs
+const FORMATIONS = [
+  {
+    id: '4-3-3', name: '4-3-3', tag: 'Klassisch', starter: true,
+    slots: [
+      { pos: 'TW', x: 50, y: 88 },
+      { pos: 'LV', x: 16, y: 69 }, { pos: 'IV', x: 38, y: 73 }, { pos: 'IV', x: 62, y: 73 }, { pos: 'RV', x: 84, y: 69 },
+      { pos: 'ZM', x: 24, y: 47 }, { pos: 'ZDM', x: 50, y: 53 }, { pos: 'ZM', x: 76, y: 47 },
+      { pos: 'LF', x: 18, y: 21 }, { pos: 'ST', x: 50, y: 16 }, { pos: 'RF', x: 82, y: 21 }
+    ]
+  },
+  {
+    id: '4-4-2', name: '4-4-2', tag: 'Doppelspitze', starter: true,
+    slots: [
+      { pos: 'TW', x: 50, y: 88 },
+      { pos: 'LV', x: 16, y: 69 }, { pos: 'IV', x: 38, y: 73 }, { pos: 'IV', x: 62, y: 73 }, { pos: 'RV', x: 84, y: 69 },
+      { pos: 'LF', x: 16, y: 44 }, { pos: 'ZM', x: 39, y: 49 }, { pos: 'ZM', x: 61, y: 49 }, { pos: 'RF', x: 84, y: 44 },
+      { pos: 'ST', x: 36, y: 18 }, { pos: 'ST', x: 64, y: 18 }
+    ]
+  },
+  {
+    id: '3-5-2', name: '3-5-2', tag: 'Mittelfeld-Dominanz', starter: true,
+    slots: [
+      { pos: 'TW', x: 50, y: 88 },
+      { pos: 'IV', x: 24, y: 72 }, { pos: 'IV', x: 50, y: 74 }, { pos: 'IV', x: 76, y: 72 },
+      { pos: 'LF', x: 14, y: 45 }, { pos: 'ZDM', x: 35, y: 54 }, { pos: 'ZOM', x: 50, y: 38 }, { pos: 'ZDM', x: 65, y: 54 }, { pos: 'RF', x: 86, y: 45 },
+      { pos: 'ST', x: 36, y: 18 }, { pos: 'ST', x: 64, y: 18 }
+    ]
+  },
+  {
+    id: '4-2-3-1', name: '4-2-3-1', tag: 'Ausgewogen', starter: false,
+    slots: [
+      { pos: 'TW', x: 50, y: 88 },
+      { pos: 'LV', x: 16, y: 70 }, { pos: 'IV', x: 38, y: 73 }, { pos: 'IV', x: 62, y: 73 }, { pos: 'RV', x: 84, y: 70 },
+      { pos: 'ZDM', x: 36, y: 55 }, { pos: 'ZDM', x: 64, y: 55 },
+      { pos: 'LF', x: 20, y: 35 }, { pos: 'ZOM', x: 50, y: 35 }, { pos: 'RF', x: 80, y: 35 },
+      { pos: 'ST', x: 50, y: 16 }
+    ]
+  },
+  {
+    id: '4-2-4', name: '4-2-4', tag: 'Totaler Angriff', starter: false,
+    slots: [
+      { pos: 'TW', x: 50, y: 88 },
+      { pos: 'LV', x: 16, y: 70 }, { pos: 'IV', x: 38, y: 74 }, { pos: 'IV', x: 62, y: 74 }, { pos: 'RV', x: 84, y: 70 },
+      { pos: 'ZM', x: 36, y: 49 }, { pos: 'ZM', x: 64, y: 49 },
+      { pos: 'LF', x: 15, y: 23 }, { pos: 'ST', x: 39, y: 16 }, { pos: 'ST', x: 61, y: 16 }, { pos: 'RF', x: 85, y: 23 }
+    ]
+  },
+  {
+    id: '5-3-2', name: '5-3-2', tag: 'Abwehrbollwerk', starter: false,
+    slots: [
+      { pos: 'TW', x: 50, y: 88 },
+      { pos: 'LV', x: 12, y: 65 }, { pos: 'IV', x: 31, y: 73 }, { pos: 'IV', x: 50, y: 75 }, { pos: 'IV', x: 69, y: 73 }, { pos: 'RV', x: 88, y: 65 },
+      { pos: 'ZM', x: 26, y: 46 }, { pos: 'ZDM', x: 50, y: 50 }, { pos: 'ZM', x: 74, y: 46 },
+      { pos: 'ST', x: 36, y: 18 }, { pos: 'ST', x: 64, y: 18 }
+    ]
+  },
+  {
+    id: '3-4-3', name: '3-4-3', tag: 'Flügelsturm', starter: false,
+    slots: [
+      { pos: 'TW', x: 50, y: 88 },
+      { pos: 'IV', x: 24, y: 72 }, { pos: 'IV', x: 50, y: 74 }, { pos: 'IV', x: 76, y: 72 },
+      { pos: 'LV', x: 15, y: 47 }, { pos: 'ZM', x: 38, y: 50 }, { pos: 'ZM', x: 62, y: 50 }, { pos: 'RV', x: 85, y: 47 },
+      { pos: 'LF', x: 20, y: 21 }, { pos: 'ST', x: 50, y: 16 }, { pos: 'RF', x: 80, y: 21 }
+    ]
+  },
+  {
+    id: '4-1-2-1-2', name: '4-1-2-1-2', tag: 'Raute', starter: false,
+    slots: [
+      { pos: 'TW', x: 50, y: 88 },
+      { pos: 'LV', x: 16, y: 70 }, { pos: 'IV', x: 38, y: 74 }, { pos: 'IV', x: 62, y: 74 }, { pos: 'RV', x: 84, y: 70 },
+      { pos: 'ZDM', x: 50, y: 57 },
+      { pos: 'ZM', x: 26, y: 44 }, { pos: 'ZM', x: 74, y: 44 },
+      { pos: 'ZOM', x: 50, y: 33 },
+      { pos: 'ST', x: 36, y: 16 }, { pos: 'ST', x: 64, y: 16 }
+    ]
+  },
+  {
+    id: '4-3-2-1', name: '4-3-2-1', tag: 'Tannenbaum', starter: false,
+    slots: [
+      { pos: 'TW', x: 50, y: 88 },
+      { pos: 'LV', x: 16, y: 70 }, { pos: 'IV', x: 38, y: 74 }, { pos: 'IV', x: 62, y: 74 }, { pos: 'RV', x: 84, y: 70 },
+      { pos: 'ZM', x: 25, y: 51 }, { pos: 'ZDM', x: 50, y: 54 }, { pos: 'ZM', x: 75, y: 51 },
+      { pos: 'ZOM', x: 33, y: 32 }, { pos: 'ZOM', x: 67, y: 32 },
+      { pos: 'ST', x: 50, y: 16 }
+    ]
+  }
+];
+
+/* ============================================================================
+   3. SPIELER-, TRAINER- & LEGENDEN-DATENBANK (236 ECHTE KARTEN!)
+   Format: [name, pos, ovr, nation, club, league, [s1,s2,s3,s4,s5,s6], isIcon?]
+   ============================================================================ */
+const RAW_DB = [
+  // --- TW (20: 5 Weltklasse, 5 Gut, 5 Mittel, 5 Schwach) ---
+  ['Courtois', 'TW', 90, 'BE', 'Real Madrid', 'LaLiga', [87,89,76,92,46,90]],
+  ['Alisson', 'TW', 89, 'BR', 'Liverpool', 'Premier League', [86,86,85,89,56,90]],
+  ['Donnarumma', 'TW', 89, 'IT', 'PSG', 'Ligue 1', [90,84,74,91,52,87]],
+  ['Maignan', 'TW', 88, 'FR', 'AC Milan', 'Serie A', [87,85,86,90,54,86]],
+  ['Oblak', 'TW', 88, 'SI', 'Atlético', 'LaLiga', [86,90,78,87,48,88]],
+  ['Kobel', 'TW', 86, 'CH', 'BVB', 'Bundesliga', [86,83,74,89,48,86]],
+  ['Neuer', 'TW', 86, 'DE', 'FC Bayern', 'Bundesliga', [84,85,89,85,50,88]],
+  ['ter Stegen', 'TW', 86, 'DE', 'FC Barcelona', 'LaLiga', [84,85,88,88,47,85]],
+  ['David Raya', 'TW', 85, 'ES', 'Arsenal', 'Premier League', [85,82,86,87,52,84]],
+  ['E. Martínez', 'TW', 85, 'AR', 'Aston Villa', 'Premier League', [85,84,82,86,51,85]],
+  ['Nübel', 'TW', 80, 'DE', 'Stuttgart', 'Bundesliga', [80,78,79,82,46,79]],
+  ['Pickford', 'TW', 81, 'EN', 'Everton', 'Premier League', [82,78,86,84,50,79]],
+  ['Baumann', 'TW', 80, 'DE', 'Freiburg', 'Bundesliga', [80,79,75,82,44,80]],
+  ['Trapp', 'TW', 79, 'DE', 'Frankfurt', 'Bundesliga', [79,77,77,81,45,79]],
+  ['Leno', 'TW', 80, 'DE', 'Fulham', 'Premier League', [81,78,77,82,46,79]],
+  ['Zentner', 'TW', 74, 'DE', 'Mainz 05', 'Bundesliga', [75,72,70,76,42,73]],
+  ['Atubolu', 'TW', 73, 'DE', 'Freiburg', 'Bundesliga', [74,71,72,76,45,71]],
+  ['Zetterer', 'TW', 72, 'DE', 'Bremen', 'Bundesliga', [72,71,75,73,43,72]],
+  ['Dahmen', 'TW', 71, 'DE', 'Augsburg', 'Bundesliga', [72,69,68,73,41,70]],
+  ['Rönnow', 'TW', 74, 'DK', 'Union Berlin', 'Bundesliga', [75,72,70,76,42,74]],
+
+  // --- LV (20) ---
+  ['Theo Hernández', 'LV', 88, 'FR', 'AC Milan', 'Serie A', [95,76,79,84,82,89]],
+  ['Grimaldo', 'LV', 87, 'ES', 'Leverkusen', 'Bundesliga', [86,80,88,86,77,72]],
+  ['Nuno Mendes', 'LV', 87, 'PT', 'PSG', 'Ligue 1', [94,72,80,85,81,82]],
+  ['Dimarco', 'LV', 87, 'IT', 'Inter', 'Serie A', [83,81,87,83,80,78]],
+  ['Alphonso Davies', 'LV', 86, 'CA', 'FC Bayern', 'Bundesliga', [95,70,79,86,79,80]],
+  ['Gvardiol', 'LV', 85, 'HR', 'Man City', 'Premier League', [82,72,78,80,86,86]],
+  ['Robertson', 'LV', 84, 'SCT', 'Liverpool', 'Premier League', [81,64,82,80,82,79]],
+  ['Balde', 'LV', 83, 'ES', 'FC Barcelona', 'LaLiga', [92,62,76,83,78,75]],
+  ['Udogie', 'LV', 82, 'IT', 'Tottenham', 'Premier League', [88,66,76,81,79,81]],
+  ['Mittelstädt', 'LV', 82, 'DE', 'Stuttgart', 'Bundesliga', [83,68,81,79,78,76]],
+  ['Raum', 'LV', 80, 'DE', 'RB Leipzig', 'Bundesliga', [85,68,82,77,74,77]],
+  ['Cucurella', 'LV', 81, 'ES', 'Chelsea', 'Premier League', [81,65,78,80,80,77]],
+  ['Robinson', 'LV', 80, 'US', 'Fulham', 'Premier League', [90,58,74,78,77,78]],
+  ['Kerkez', 'LV', 79, 'HR', 'Bournemouth', 'Premier League', [86,63,74,78,75,77]],
+  ['Bensebaini', 'LV', 78, 'MA', 'BVB', 'Bundesliga', [77,67,75,75,79,81]],
+  ['Günter', 'LV', 74, 'DE', 'Freiburg', 'Bundesliga', [79,66,75,71,71,75]],
+  ['Netz', 'LV', 72, 'DE', 'Gladbach', 'Bundesliga', [78,58,72,72,69,68]],
+  ['Rothe', 'LV', 71, 'DE', 'Union Berlin', 'Bundesliga', [77,60,70,70,69,73]],
+  ['Mwene', 'LV', 72, 'AT', 'Mainz 05', 'Bundesliga', [78,59,70,72,70,68]],
+  ['Agu', 'LV', 70, 'DE', 'Bremen', 'Bundesliga', [82,55,66,71,67,66]],
+
+  // --- IV (20) ---
+  ['Van Dijk', 'IV', 90, 'NL', 'Liverpool', 'Premier League', [79,62,74,73,91,88]],
+  ['Saliba', 'IV', 89, 'FR', 'Arsenal', 'Premier League', [84,46,74,76,90,85]],
+  ['Rüdiger', 'IV', 88, 'DE', 'Real Madrid', 'LaLiga', [83,55,72,71,88,87]],
+  ['Bastoni', 'IV', 88, 'IT', 'Inter', 'Serie A', [77,55,80,77,89,84]],
+  ['Rúben Dias', 'IV', 88, 'PT', 'Man City', 'Premier League', [69,42,72,70,89,87]],
+  ['Gabriel', 'IV', 86, 'BR', 'Arsenal', 'Premier League', [75,52,68,69,87,86]],
+  ['Tah', 'IV', 86, 'DE', 'Leverkusen', 'Bundesliga', [78,48,72,69,86,87]],
+  ['Schlotterbeck', 'IV', 85, 'DE', 'BVB', 'Bundesliga', [80,60,77,74,85,84]],
+  ['Araújo', 'IV', 85, 'UY', 'FC Barcelona', 'LaLiga', [83,54,68,70,85,86]],
+  ['Upamecano', 'IV', 84, 'FR', 'FC Bayern', 'Bundesliga', [84,48,72,72,84,85]],
+  ['Hincapié', 'IV', 81, 'EC', 'Leverkusen', 'Bundesliga', [82,52,74,75,81,79]],
+  ['Anton', 'IV', 80, 'DE', 'BVB', 'Bundesliga', [74,50,73,70,81,81]],
+  ['Koch', 'IV', 80, 'DE', 'Frankfurt', 'Bundesliga', [73,52,72,69,81,80]],
+  ['Guéhi', 'IV', 81, 'EN', 'Crystal Palace', 'Premier League', [78,44,72,73,82,80]],
+  ['Murillo', 'IV', 79, 'BR', 'Everton', 'Premier League', [81,56,74,75,79,81]],
+  ['Lienhart', 'IV', 74, 'AT', 'Freiburg', 'Bundesliga', [68,45,67,64,76,75]],
+  ['Friedl', 'IV', 74, 'AT', 'Bremen', 'Bundesliga', [73,46,69,67,75,75]],
+  ['Itakura', 'IV', 74, 'JP', 'Gladbach', 'Bundesliga', [74,52,71,70,75,74]],
+  ['Gouweleeuw', 'IV', 73, 'NL', 'Augsburg', 'Bundesliga', [63,48,68,64,75,76]],
+  ['Doekhi', 'IV', 73, 'NL', 'Union Berlin', 'Bundesliga', [68,54,64,62,75,79]],
+
+  // --- RV (20) ---
+  ['Hakimi', 'RV', 88, 'MA', 'PSG', 'Ligue 1', [94,76,82,84,81,80]],
+  ['Carvajal', 'RV', 87, 'ES', 'Real Madrid', 'LaLiga', [82,63,80,82,85,82]],
+  ['Alexander-Arnold', 'RV', 87, 'EN', 'Liverpool', 'Premier League', [78,73,91,81,79,75]],
+  ['Koundé', 'RV', 87, 'FR', 'FC Barcelona', 'LaLiga', [85,54,75,78,87,83]],
+  ['Frimpong', 'RV', 86, 'NL', 'Leverkusen', 'Bundesliga', [95,70,78,86,74,72]],
+  ['Kimmich', 'RV', 86, 'DE', 'FC Bayern', 'Bundesliga', [73,74,88,84,82,78]],
+  ['Pedro Porro', 'RV', 84, 'ES', 'Tottenham', 'Premier League', [84,75,83,81,78,76]],
+  ['Ben White', 'RV', 84, 'EN', 'Arsenal', 'Premier League', [78,56,78,77,85,81]],
+  ['Dumfries', 'RV', 83, 'NL', 'Inter', 'Serie A', [86,67,74,76,80,87]],
+  ['Walker', 'RV', 83, 'EN', 'Man City', 'Premier League', [89,62,76,76,81,83]],
+  ['Henrichs', 'RV', 80, 'DE', 'RB Leipzig', 'Bundesliga', [82,64,78,79,77,75]],
+  ['Ryerson', 'RV', 79, 'NO', 'BVB', 'Bundesliga', [81,62,74,75,78,80]],
+  ['Malo Gusto', 'RV', 80, 'FR', 'Chelsea', 'Premier League', [87,58,76,79,77,75]],
+  ['Livramento', 'RV', 78, 'EN', 'Newcastle', 'Premier League', [84,56,73,77,76,74]],
+  ['Kristensen', 'RV', 78, 'DK', 'Frankfurt', 'Bundesliga', [80,62,72,73,77,82]],
+  ['Weiser', 'RV', 74, 'DE', 'Bremen', 'Bundesliga', [79,65,75,77,69,68]],
+  ['Scally', 'RV', 73, 'US', 'Gladbach', 'Bundesliga', [79,56,69,72,72,73]],
+  ['Vagnoman', 'RV', 73, 'DE', 'Stuttgart', 'Bundesliga', [83,61,69,73,71,76]],
+  ['Kübler', 'RV', 72, 'DE', 'Freiburg', 'Bundesliga', [74,58,69,69,73,74]],
+  ['Trimmel', 'RV', 71, 'AT', 'Union Berlin', 'Bundesliga', [68,58,76,68,70,73]],
+
+  // --- ZDM (20) ---
+  ['Rodri', 'ZDM', 91, 'ES', 'Man City', 'Premier League', [68,81,88,85,88,86]],
+  ['Declan Rice', 'ZDM', 88, 'EN', 'Arsenal', 'Premier League', [77,72,83,81,86,86]],
+  ['Tchouaméni', 'ZDM', 86, 'FR', 'Real Madrid', 'LaLiga', [78,71,81,80,85,86]],
+  ['Xhaka', 'ZDM', 86, 'CH', 'Leverkusen', 'Bundesliga', [62,78,87,79,82,84]],
+  ['Caicedo', 'ZDM', 86, 'EC', 'Chelsea', 'Premier League', [79,66,81,82,85,84]],
+  ['João Neves', 'ZDM', 85, 'PT', 'PSG', 'Ligue 1', [79,70,84,85,82,80]],
+  ['Gravenberch', 'ZDM', 84, 'NL', 'Liverpool', 'Premier League', [81,72,82,85,81,82]],
+  ['Palhinha', 'ZDM', 84, 'PT', 'FC Bayern', 'Bundesliga', [64,68,75,74,86,87]],
+  ['Zubimendi', 'ZDM', 84, 'ES', 'Real Sociedad', 'LaLiga', [72,66,83,81,83,80]],
+  ['Calhanoglu', 'ZDM', 85, 'TR', 'Inter', 'Serie A', [70,83,88,84,79,74]],
+  ['Andrich', 'ZDM', 81, 'DE', 'Leverkusen', 'Bundesliga', [67,74,78,75,81,84]],
+  ['Stiller', 'ZDM', 81, 'DE', 'Stuttgart', 'Bundesliga', [69,68,84,80,77,74]],
+  ['Pavlovic', 'ZDM', 80, 'DE', 'FC Bayern', 'Bundesliga', [71,67,82,79,78,76]],
+  ['Ugarte', 'ZDM', 80, 'UY', 'Man United', 'Premier League', [74,58,74,77,82,82]],
+  ['Onana', 'ZDM', 79, 'BE', 'Aston Villa', 'Premier League', [76,65,75,75,80,85]],
+  ['Eggestein', 'ZDM', 74, 'DE', 'Freiburg', 'Bundesliga', [69,67,75,73,73,75]],
+  ['Karazor', 'ZDM', 74, 'DE', 'Stuttgart', 'Bundesliga', [64,58,74,71,76,79]],
+  ['Sano', 'ZDM', 73, 'JP', 'Mainz 05', 'Bundesliga', [76,60,72,74,74,73]],
+  ['Weigl', 'ZDM', 74, 'DE', 'Gladbach', 'Bundesliga', [62,62,78,73,74,72]],
+  ['Khedira', 'ZDM', 73, 'DE', 'Union Berlin', 'Bundesliga', [66,61,71,69,75,78]],
+
+  // --- ZM (20) ---
+  ['Valverde', 'ZM', 89, 'UY', 'Real Madrid', 'LaLiga', [89,85,86,85,82,85]],
+  ['Pedri', 'ZM', 89, 'ES', 'FC Barcelona', 'LaLiga', [80,73,88,91,74,75]],
+  ['Barella', 'ZM', 88, 'IT', 'Inter', 'Serie A', [81,78,85,87,82,79]],
+  ['Vitinha', 'ZM', 88, 'PT', 'PSG', 'Ligue 1', [79,78,88,90,77,73]],
+  ['Mac Allister', 'ZM', 87, 'AR', 'Liverpool', 'Premier League', [73,82,86,85,79,78]],
+  ['Camavinga', 'ZM', 85, 'FR', 'Real Madrid', 'LaLiga', [82,69,82,86,82,82]],
+  ['De Jong', 'ZM', 86, 'NL', 'FC Barcelona', 'LaLiga', [81,69,86,88,78,78]],
+  ['Reijnders', 'ZM', 85, 'NL', 'AC Milan', 'Serie A', [82,79,84,86,75,78]],
+  ['Gavi', 'ZM', 84, 'ES', 'FC Barcelona', 'LaLiga', [78,70,82,86,76,78]],
+  ['Bruno Guimarães', 'ZM', 85, 'BR', 'Newcastle', 'Premier League', [72,75,85,84,82,83]],
+  ['Nmecha', 'ZM', 80, 'DE', 'BVB', 'Bundesliga', [79,74,79,81,74,80]],
+  ['Mainoo', 'ZM', 80, 'EN', 'Man United', 'Premier League', [77,70,79,84,74,75]],
+  ['Zaïre-Emery', 'ZM', 81, 'FR', 'PSG', 'Ligue 1', [80,72,81,82,77,81]],
+  ['Larsson', 'ZM', 79, 'SE', 'Frankfurt', 'Bundesliga', [77,70,80,79,74,77]],
+  ['Gross', 'ZM', 80, 'DE', 'BVB', 'Bundesliga', [64,74,85,79,74,74]],
+  ['Stage', 'ZM', 74, 'DK', 'Bremen', 'Bundesliga', [73,72,72,73,72,79]],
+  ['Amiri', 'ZM', 74, 'DE', 'Mainz 05', 'Bundesliga', [75,74,78,77,64,67]],
+  ['Reitz', 'ZM', 73, 'DE', 'Gladbach', 'Bundesliga', [75,68,74,75,71,73]],
+  ['Maier', 'ZM', 72, 'DE', 'Augsburg', 'Bundesliga', [70,69,76,74,66,68]],
+  ['Schäfer', 'ZM', 72, 'AT', 'Union Berlin', 'Bundesliga', [75,65,72,74,71,74]],
+
+  // --- ZOM (20) ---
+  ['Bellingham', 'ZOM', 91, 'EN', 'Real Madrid', 'LaLiga', [81,87,85,90,78,85]],
+  ['Wirtz', 'ZOM', 90, 'DE', 'Leverkusen', 'Bundesliga', [83,82,89,92,58,70]],
+  ['Musiala', 'ZOM', 90, 'DE', 'FC Bayern', 'Bundesliga', [86,82,83,94,64,68]],
+  ['Ødegaard', 'ZOM', 89, 'NO', 'Arsenal', 'Premier League', [77,82,90,89,68,69]],
+  ['Cole Palmer', 'ZOM', 88, 'EN', 'Chelsea', 'Premier League', [81,86,86,89,52,69]],
+  ['Bruno Fernandes', 'ZOM', 87, 'PT', 'Man United', 'Premier League', [72,85,89,84,68,75]],
+  ['Xavi Simons', 'ZOM', 85, 'NL', 'RB Leipzig', 'Bundesliga', [85,79,83,88,60,67]],
+  ['Dani Olmo', 'ZOM', 85, 'ES', 'FC Barcelona', 'LaLiga', [79,81,84,88,56,66]],
+  ['Foden', 'ZOM', 87, 'EN', 'Man City', 'Premier League', [85,85,85,90,58,64]],
+  ['Maddison', 'ZOM', 84, 'EN', 'Tottenham', 'Premier League', [74,82,86,86,55,65]],
+  ['Brandt', 'ZOM', 82, 'DE', 'BVB', 'Bundesliga', [77,78,84,84,54,67]],
+  ['Arda Güler', 'ZOM', 81, 'TR', 'Real Madrid', 'LaLiga', [78,79,83,86,52,58]],
+  ['Millot', 'ZOM', 79, 'FR', 'Stuttgart', 'Bundesliga', [78,73,80,82,63,68]],
+  ['Eze', 'ZOM', 81, 'EN', 'Crystal Palace', 'Premier League', [81,79,80,86,54,70]],
+  ['Wanner', 'ZOM', 77, 'DE', 'FC Bayern', 'Bundesliga', [78,73,77,81,48,62]],
+  ['Schmid', 'ZOM', 74, 'AT', 'Bremen', 'Bundesliga', [78,69,76,78,52,60]],
+  ['Stöger', 'ZOM', 74, 'AT', 'Gladbach', 'Bundesliga', [68,72,81,76,58,66]],
+  ['Nebel', 'ZOM', 72, 'DE', 'Mainz 05', 'Bundesliga', [78,68,73,76,56,64]],
+  ['Claude-Maurice', 'ZOM', 73, 'FR', 'Augsburg', 'Bundesliga', [79,72,72,77,48,62]],
+  ['Röhl', 'ZOM', 73, 'DE', 'Freiburg', 'Bundesliga', [78,68,73,76,62,73]],
+
+  // --- LF (20) ---
+  ['Vini Jr.', 'LF', 91, 'BR', 'Real Madrid', 'LaLiga', [95,85,82,94,30,69]],
+  ['Raphinha', 'LF', 89, 'BR', 'FC Barcelona', 'LaLiga', [91,86,84,88,56,75]],
+  ['Rafael Leão', 'LF', 86, 'PT', 'AC Milan', 'Serie A', [93,81,79,88,32,78]],
+  ['Kvaratskhelia', 'LF', 87, 'GE', 'PSG', 'Ligue 1', [88,82,82,90,42,74]],
+  ['Luis Díaz', 'LF', 86, 'CO', 'Liverpool', 'Premier League', [91,82,78,88,46,74]],
+  ['Nico Williams', 'LF', 86, 'ES', 'Athletic Club', 'LaLiga', [94,78,80,88,40,70]],
+  ['Barcola', 'LF', 85, 'FR', 'PSG', 'Ligue 1', [92,80,79,87,38,68]],
+  ['Son', 'LF', 86, 'KR', 'Tottenham', 'Premier League', [86,88,81,84,42,69]],
+  ['Gakpo', 'LF', 84, 'NL', 'Liverpool', 'Premier League', [86,83,80,84,48,79]],
+  ['Martinelli', 'LF', 83, 'BR', 'Arsenal', 'Premier League', [90,79,77,85,48,72]],
+  ['Gittens', 'LF', 81, 'EN', 'BVB', 'Bundesliga', [91,76,73,85,35,64]],
+  ['Führich', 'LF', 80, 'DE', 'Stuttgart', 'Bundesliga', [86,74,77,83,42,64]],
+  ['Mitoma', 'LF', 81, 'JP', 'Brighton', 'Premier League', [87,74,77,86,52,65]],
+  ['Gordon', 'LF', 82, 'EN', 'Newcastle', 'Premier League', [91,78,77,83,48,72]],
+  ['Garnacho', 'LF', 80, 'AR', 'Man United', 'Premier League', [89,76,74,83,38,64]],
+  ['Grifo', 'LF', 74, 'IT', 'Freiburg', 'Bundesliga', [68,77,80,76,42,62]],
+  ['Hack', 'LF', 74, 'DE', 'Gladbach', 'Bundesliga', [82,73,71,76,40,63]],
+  ['Njinmah', 'LF', 73, 'DE', 'Bremen', 'Bundesliga', [89,71,65,75,32,64]],
+  ['Vargas', 'LF', 73, 'CH', 'Augsburg', 'Bundesliga', [83,70,71,76,44,63]],
+  ['Hollerbach', 'LF', 72, 'DE', 'Union Berlin', 'Bundesliga', [86,70,66,74,38,68]],
+
+  // --- ST (20) ---
+  ['Mbappé', 'ST', 92, 'FR', 'Real Madrid', 'LaLiga', [97,91,81,93,36,78]],
+  ['Haaland', 'ST', 91, 'NO', 'Man City', 'Premier League', [88,93,68,81,45,88]],
+  ['Harry Kane', 'ST', 90, 'EN', 'FC Bayern', 'Bundesliga', [67,93,85,83,49,83]],
+  ['Lautaro', 'ST', 89, 'AR', 'Inter', 'Serie A', [83,89,76,86,52,84]],
+  ['Isak', 'ST', 88, 'SE', 'Newcastle', 'Premier League', [88,87,77,87,39,77]],
+  ['Gyökeres', 'ST', 87, 'SE', 'Sporting CP', 'Liga Portugal', [89,87,75,84,44,90]],
+  ['Lewandowski', 'ST', 88, 'PL', 'FC Barcelona', 'LaLiga', [75,90,79,85,44,83]],
+  ['Julián Álvarez', 'ST', 86, 'AR', 'Atlético', 'LaLiga', [86,86,81,86,56,78]],
+  ['Marmoush', 'ST', 86, 'EG', 'Man City', 'Premier League', [91,85,80,87,44,75]],
+  ['Guirassy', 'ST', 85, 'SN', 'BVB', 'Bundesliga', [81,86,74,81,42,84]],
+  ['Sesko', 'ST', 82, 'SI', 'RB Leipzig', 'Bundesliga', [87,82,69,80,42,83]],
+  ['Ekitiké', 'ST', 81, 'FR', 'Frankfurt', 'Bundesliga', [86,80,74,83,38,74]],
+  ['Undav', 'ST', 81, 'DE', 'Stuttgart', 'Bundesliga', [76,82,76,80,45,76]],
+  ['Burkardt', 'ST', 80, 'DE', 'Mainz 05', 'Bundesliga', [83,81,71,79,42,74]],
+  ['Kleindienst', 'ST', 80, 'DE', 'Gladbach', 'Bundesliga', [76,81,70,74,48,84]],
+  ['Ducksch', 'ST', 74, 'DE', 'Bremen', 'Bundesliga', [71,76,76,74,36,68]],
+  ['Tietz', 'ST', 73, 'DE', 'Augsburg', 'Bundesliga', [72,74,64,69,40,81]],
+  ['Adamu', 'ST', 72, 'AT', 'Freiburg', 'Bundesliga', [82,71,65,73,42,72]],
+  ['Siebatcheu', 'ST', 72, 'US', 'Union Berlin', 'Bundesliga', [71,73,63,68,38,83]],
+  ['Woltemade', 'ST', 74, 'DE', 'Stuttgart', 'Bundesliga', [74,74,71,77,42,78]],
+
+  // --- RF (20) ---
+  ['Salah', 'RF', 91, 'EG', 'Liverpool', 'Premier League', [89,90,85,89,45,76]],
+  ['Lamine Yamal', 'RF', 89, 'ES', 'FC Barcelona', 'LaLiga', [89,82,86,93,34,62]],
+  ['Bukayo Saka', 'RF', 88, 'EN', 'Arsenal', 'Premier League', [86,84,85,89,60,74]],
+  ['Dembélé', 'RF', 88, 'FR', 'PSG', 'Ligue 1', [93,83,84,91,38,62]],
+  ['Rodrygo', 'RF', 86, 'BR', 'Real Madrid', 'LaLiga', [89,82,81,88,42,66]],
+  ['Olise', 'RF', 86, 'FR', 'FC Bayern', 'Bundesliga', [84,82,85,89,46,68]],
+  ['Messi', 'RF', 87, 'AR', 'Inter Miami', 'MLS / SPL', [76,86,88,92,33,62]],
+  ['Mbeumo', 'RF', 84, 'GH', 'Brentford', 'Premier League', [88,83,80,84,48,78]],
+  ['Adeyemi', 'RF', 82, 'DE', 'BVB', 'Bundesliga', [96,77,73,83,38,69]],
+  ['Sane', 'RF', 83, 'DE', 'FC Bayern', 'Bundesliga', [90,80,79,85,40,68]],
+  ['Doan', 'RF', 80, 'JP', 'Freiburg', 'Bundesliga', [82,77,78,83,50,68]],
+  ['Leweling', 'RF', 79, 'DE', 'Stuttgart', 'Bundesliga', [88,75,74,80,48,77]],
+  ['Madueke', 'RF', 80, 'EN', 'Chelsea', 'Premier League', [88,76,75,84,38,70]],
+  ['Kubo', 'RF', 81, 'JP', 'Real Sociedad', 'LaLiga', [85,76,79,86,42,62]],
+  ['Savinho', 'RF', 81, 'BR', 'Man City', 'Premier League', [89,74,79,86,38,62]],
+  ['Honorat', 'RF', 74, 'FR', 'Gladbach', 'Bundesliga', [84,70,76,75,45,66]],
+  ['Knauff', 'RF', 74, 'DE', 'Frankfurt', 'Bundesliga', [89,69,69,75,48,68]],
+  ['Dinkci', 'RF', 73, 'DE', 'Freiburg', 'Bundesliga', [89,71,68,74,38,65]],
+  ['Skarke', 'RF', 72, 'DE', 'Union Berlin', 'Bundesliga', [85,71,67,72,42,69]],
+  ['Caci', 'RF', 73, 'FR', 'Mainz 05', 'Bundesliga', [79,66,75,74,66,73]],
+
+  // --- TR (TRAINER - 20: TAK, MOT, OFF, DEF, JUG, EXP) ---
+  ['Guardiola', 'TR', 91, 'ES', 'Man City', 'Premier League', [95,88,94,88,86,93]],
+  ['Ancelotti', 'TR', 90, 'IT', 'Real Madrid', 'LaLiga', [89,94,90,87,80,96]],
+  ['Xabi Alonso', 'TR', 89, 'ES', 'Leverkusen', 'Bundesliga', [92,90,90,86,87,84]],
+  ['Arne Slot', 'TR', 88, 'NL', 'Liverpool', 'Premier League', [90,89,90,86,84,85]],
+  ['Hansi Flick', 'TR', 88, 'DE', 'FC Barcelona', 'LaLiga', [89,88,93,82,89,88]],
+  ['Arteta', 'TR', 86, 'ES', 'Arsenal', 'Premier League', [89,87,86,88,85,83]],
+  ['Luis Enrique', 'TR', 86, 'ES', 'PSG', 'Ligue 1', [88,86,89,83,87,89]],
+  ['S. Inzaghi', 'TR', 86, 'IT', 'Inter', 'Serie A', [90,86,86,89,80,86]],
+  ['Simeone', 'TR', 85, 'AR', 'Atlético', 'LaLiga', [85,92,81,91,78,92]],
+  ['Nagelsmann', 'TR', 85, 'DE', 'DFB Team', 'Bundesliga', [89,86,88,82,86,83]],
+  ['Kompany', 'TR', 82, 'BE', 'FC Bayern', 'Bundesliga', [83,84,86,79,82,78]],
+  ['Hoeneß', 'TR', 82, 'DE', 'Stuttgart', 'Bundesliga', [84,83,85,78,86,79]],
+  ['Toppmöller', 'TR', 80, 'DE', 'Frankfurt', 'Bundesliga', [81,81,82,78,83,77]],
+  ['Emery', 'TR', 83, 'ES', 'Aston Villa', 'Premier League', [86,82,83,82,79,88]],
+  ['Klopp', 'TR', 89, 'DE', 'Liverpool', 'Premier League', [88,96,92,84,87,92]],
+  ['Henriksen', 'TR', 74, 'DK', 'Mainz 05', 'Bundesliga', [73,82,74,72,75,72]],
+  ['Ole Werner', 'TR', 74, 'DE', 'Bremen', 'Bundesliga', [75,75,76,72,76,73]],
+  ['Schuster', 'TR', 73, 'DE', 'Freiburg', 'Bundesliga', [74,76,73,74,77,70]],
+  ['Seoane', 'TR', 73, 'CH', 'Gladbach', 'Bundesliga', [74,73,75,71,74,75]],
+  ['Thorup', 'TR', 72, 'DK', 'Augsburg', 'Bundesliga', [73,74,72,73,73,74]],
+
+  // --- LEGENDEN / ICONS (16 Stück, 90-96 OVR) ---
+  ['Pelé', 'ZOM', 96, 'BR', 'ICONS', 'ICONS', [95,96,93,97,60,78], true],
+  ['Maradona', 'ZOM', 95, 'AR', 'ICONS', 'ICONS', [92,94,93,97,42,76], true],
+  ['Zidane', 'ZOM', 94, 'FR', 'ICONS', 'ICONS', [85,92,96,96,75,86], true],
+  ['Ronaldo R9', 'ST', 95, 'BR', 'ICONS', 'ICONS', [97,96,82,95,45,80], true],
+  ['Cruyff', 'ST', 94, 'NL', 'ICONS', 'ICONS', [91,92,91,95,42,74], true],
+  ['Beckenbauer', 'IV', 94, 'DE', 'ICONS', 'ICONS', [84,79,90,87,95,86], true],
+  ['Ronaldinho', 'LF', 94, 'BR', 'ICONS', 'ICONS', [92,90,91,96,38,79], true],
+  ['Maldini', 'IV', 94, 'IT', 'ICONS', 'ICONS', [86,56,76,72,96,86], true],
+  ['Yashin', 'TW', 93, 'RU', 'ICONS', 'ICONS', [95,90,78,96,64,94], true],
+  ['Matthäus', 'ZM', 93, 'DE', 'ICONS', 'ICONS', [89,90,90,86,91,87], true],
+  ['Thierry Henry', 'ST', 93, 'FR', 'ICONS', 'ICONS', [95,92,84,91,53,81], true],
+  ['Gerd Müller', 'ST', 93, 'DE', 'ICONS', 'ICONS', [84,96,78,89,45,76], true],
+  ['Gullit', 'ZM', 92, 'NL', 'ICONS', 'ICONS', [86,91,91,90,84,91], true],
+  ['Buffon', 'TW', 92, 'IT', 'ICONS', 'ICONS', [91,91,78,93,52,93], true],
+  ['Roberto Carlos', 'LV', 91, 'BR', 'ICONS', 'ICONS', [93,86,84,82,85,88], true],
+  ['Garrincha', 'RF', 92, 'BR', 'ICONS', 'ICONS', [91,87,89,95,41,69], true]
+];
+
+// Preisberechnung realistisch nach Rating
+function calcMarketPrice(ovr, isIcon) {
+  if (isIcon) return Math.round((ovr - 88) * 180000 + 250000);
+  if (ovr >= 91) return 380000;
+  if (ovr === 90) return 290000;
+  if (ovr === 89) return 210000;
+  if (ovr === 88) return 155000;
+  if (ovr === 87) return 115000;
+  if (ovr === 86) return 82000;
+  if (ovr === 85) return 58000;
+  if (ovr === 84) return 40000;
+  if (ovr === 83) return 28000;
+  if (ovr >= 80) return 12000 + (ovr - 80) * 4500;
+  if (ovr >= 75) return 4500 + (ovr - 75) * 1400;
+  return 1500 + (ovr - 65) * 280;
+}
+
+const PLAYERS = RAW_DB.map((r, idx) => {
+  const isIcon = !!r[7];
+  const price = calcMarketPrice(r[2], isIcon);
+  return {
+    id: 'P' + (idx + 1),
+    name: r[0],
+    pos: r[1],
+    ovr: r[2],
+    nation: r[3],
+    club: r[4],
+    league: r[5],
+    stats: r[6],
+    isIcon,
+    price,
+    sellPrice: Math.round(price * 0.65),
+    number: ((idx * 7 + r[2]) % 30) + 1
+  };
+});
+
+const PLAYER_MAP = Object.fromEntries(PLAYERS.map(p => [p.id, p]));
+
+function makeDummy(pos) {
+  return {
+    id: 'DUMMY_' + pos,
+    name: '---',
+    pos,
+    ovr: 50,
+    nation: 'DE',
+    club: 'FC 27',
+    league: '---',
+    stats: [50,50,50,50,50,50],
+    isDummy: true,
+    isIcon: false,
+    price: 0,
+    sellPrice: 0,
+    number: 50
+  };
+}
+
+/* ============================================================================
+   4. SPIELSTAND (STATE) & PERSISTENZ
+   ============================================================================ */
+const STORAGE_KEY = 'fc27_ultimate_squad_v1';
+
+function defaultState() {
+  return {
+    clubName: 'FC 27 Squad',
+    coins: 150000,
+    avatar: { skin: '#e8b490', hair: 0, hairColor: '#1e1b18', jersey: '#c8ff00', acc: 0, glow: '#00e5ff' },
+    formation: '4-3-3',
+    unlockedFormations: ['4-3-3', '4-4-2', '3-5-2'],
+    lineup: Array(11).fill(null), // enthält instanceId oder null (=50er Karte)
+    coachSlot: null,              // instanceId oder null (=50er Trainer)
+    club: [],                     // Array von { uid, playerId }
+    stats: { packsOpened: 0, matchesWon: 0, matchesPlayed: 0 },
+    packLimits: { dayKey: todayKey(), weekKey: weekKey(), daily: {}, weekly: {} },
+    sound: true
+  };
+}
+
+function todayKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
+}
+function weekKey() {
+  const d = new Date();
+  const onejan = new Date(d.getFullYear(), 0, 1);
+  const wk = Math.ceil((((d - onejan) / 86400000) + onejan.getDay() + 1) / 7);
+  return `${d.getFullYear()}-W${wk}`;
+}
+
+let state = loadState();
+AudioFX.enabled = state.sound;
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return defaultState();
+    const parsed = JSON.parse(raw);
+    const merged = { ...defaultState(), ...parsed };
+    // Reset limits if day/week changed
+    if (merged.packLimits.dayKey !== todayKey()) {
+      merged.packLimits.dayKey = todayKey();
+      merged.packLimits.daily = {};
+    }
+    if (merged.packLimits.weekKey !== weekKey()) {
+      merged.packLimits.weekKey = weekKey();
+      merged.packLimits.weekly = {};
+    }
+    return merged;
+  } catch (e) {
+    return defaultState();
+  }
+}
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  updateHeader();
+}
+
+function genUid() {
+  return 'U' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+}
+
+function getClubItem(uid) {
+  if (!uid) return null;
+  const entry = state.club.find(c => c.uid === uid);
+  if (!entry) return null;
+  const p = PLAYER_MAP[entry.playerId];
+  return p ? { ...p, uid: entry.uid } : null;
+}
+
+function getFormationObj(id = state.formation) {
+  return FORMATIONS.find(f => f.id === id) || FORMATIONS[0];
+}
+
+function getTeamMetrics() {
+  const form = getFormationObj();
+  let sum = 0;
+  const activePlayers = [];
+  for (let i = 0; i < 11; i++) {
+    const p = getClubItem(state.lineup[i]) || makeDummy(form.slots[i].pos);
+    sum += p.ovr;
+    activePlayers.push(p);
+  }
+  const coach = getClubItem(state.coachSlot) || makeDummy('TR');
+  sum += coach.ovr;
+
+  let chemMatches = 0;
+  if (!coach.isDummy) {
+    activePlayers.forEach(p => {
+      if (!p.isDummy && (p.league === coach.league || p.nation === coach.nation || p.isIcon)) {
+        chemMatches++;
+      }
+    });
+  }
+  const coachBonus = chemMatches >= 6 ? 2 : (chemMatches >= 3 ? 1 : 0);
+  const ovr = Math.min(99, Math.round(sum / 12) + coachBonus);
+  return { ovr, coachBonus, chemMatches, activePlayers, coach };
+}
+
+function formatCoins(n) {
+  return Number(n || 0).toLocaleString('de-DE');
+}
+
+function showToast(msg, type = 'info') {
+  const root = document.getElementById('toast-root');
+  const colors = type === 'success'
+    ? 'bg-emerald-950/95 border-fcVolt text-fcVolt'
+    : type === 'error'
+    ? 'bg-rose-950/95 border-rose-400 text-rose-200'
+    : 'bg-slate-900/95 border-fcCyan text-white';
+  const el = document.createElement('div');
+  el.className = `px-4 py-2 rounded-full border text-xs font-bold shadow-xl anim-pop ${colors}`;
+  el.textContent = msg;
+  root.appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; setTimeout(() => el.remove(), 260); }, 2300);
+}
+
+/* ============================================================================
+   5. SVG GENERATOREN (SPIELERPORTRÄT, AVATAR, VEREINSWAPPEN, FC-27-KARTE)
+   ============================================================================ */
+function renderAvatarSVG(av = state.avatar, size = 64) {
+  const hairs = [
+    `<path d="M18 28 Q32 10 46 28 Q44 18 32 17 Q20 18 18 28Z" fill="${av.hairColor}"/>`,
+    `<path d="M16 32 Q16 12 32 12 Q48 12 48 32 Q42 20 32 20 Q22 20 16 32Z" fill="${av.hairColor}"/>`,
+    `<path d="M19 25 L23 14 L29 19 L35 13 L41 19 L45 25 Q32 19 19 25Z" fill="${av.hairColor}"/>`,
+    `` // Glatze
+  ];
+  const accs = [
+    ``,
+    `<rect x="21" y="29" width="9" height="5" rx="2" fill="none" stroke="#111" stroke-width="1.8"/><rect x="34" y="29" width="9" height="5" rx="2" fill="none" stroke="#111" stroke-width="1.8"/><line x1="30" y1="31.5" x2="34" y2="31.5" stroke="#111" stroke-width="1.6"/>`,
+    `<rect x="19" y="21" width="26" height="4" rx="2" fill="${av.jersey}"/>`
+  ];
+  return `<svg viewBox="0 0 64 64" width="${size}" height="${size}" class="w-full h-full">
+    <defs>
+      <radialGradient id="avBg" cx="50%" cy="35%" r="65%">
+        <stop offset="0%" stop-color="${av.glow}" stop-opacity="0.45"/>
+        <stop offset="100%" stop-color="#0b1120"/>
+      </radialGradient>
+    </defs>
+    <rect width="64" height="64" fill="url(#avBg)"/>
+    <path d="M10 64 Q14 46 32 46 Q50 46 54 64Z" fill="${av.jersey}"/>
+    <path d="M26 46 L32 54 L38 46" fill="#0f172a" opacity="0.4"/>
+    <circle cx="32" cy="31" r="13" fill="${av.skin}"/>
+    <circle cx="27" cy="31" r="1.5" fill="#111"/><circle cx="37" cy="31" r="1.5" fill="#111"/>
+    <path d="M28 37 Q32 40 36 37" stroke="#7c2d12" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+    ${hairs[av.hair % hairs.length]}
+    ${accs[av.acc % accs.length]}
+  </svg>`;
+}
+
+function renderPlayerPortraitSVG(p) {
+  if (p.isDummy) {
+    return `<svg viewBox="0 0 100 100" class="w-full h-full opacity-45">
+      <circle cx="50" cy="34" r="17" fill="#64748b"/>
+      <path d="M18 95 Q24 62 50 62 Q76 62 82 95Z" fill="#475569"/>
+      <text x="50" y="84" text-anchor="middle" fill="#cbd5e1" font-size="16" font-weight="900">50</text>
+    </svg>`;
+  }
+  const club = CLUBS[p.club] || { c1: '#3b82f6', c2: '#ffffff' };
+  let hash = 0;
+  for (let i = 0; i < p.name.length; i++) hash = (hash * 31 + p.name.charCodeAt(i)) % 997;
+  const skins = ['#f3c9a8', '#e5b18a', '#c68652', '#8d5524', '#f7d7be'];
+  const hairs = ['#1a1614', '#4a321f', '#d4a656', '#2b2420', '#704927'];
+  const skin = skins[hash % skins.length];
+  const hair = hairs[(hash >> 2) % hairs.length];
+  const isCoach = p.pos === 'TR';
+
+  return `<svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-md">
+    <!-- Trikot / Anzug -->
+    <path d="M14 100 Q20 62 50 62 Q80 62 86 100Z" fill="${isCoach ? '#1e293b' : club.c1}"/>
+    ${isCoach
+      ? `<path d="M40 62 L50 82 L60 62Z" fill="#f8fafc"/><path d="M48 66 L50 82 L52 66Z" fill="${club.c1}"/>`
+      : `<path d="M36 63 L50 74 L64 63" fill="none" stroke="${club.c2}" stroke-width="4"/>
+         <text x="50" y="92" text-anchor="middle" fill="${club.c2}" font-size="15" font-weight="900" opacity="0.9">${p.number}</text>`
+    }
+    <!-- Hals & Kopf -->
+    <rect x="43" y="50" width="14" height="15" rx="5" fill="${skin}"/>
+    <ellipse cx="50" cy="36" rx="16" ry="18" fill="${skin}"/>
+    <!-- Haare -->
+    <path d="M33 34 Q34 15 50 15 Q66 15 67 34 Q60 23 50 23 Q40 23 33 34Z" fill="${hair}"/>
+    <!-- Gesichtszüge -->
+    <circle cx="44" cy="37" r="1.8" fill="#111"/><circle cx="56" cy="37" r="1.8" fill="#111"/>
+    <path d="M45 45 Q50 48 55 45" stroke="#5c2b16" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+  </svg>`;
+}
+
+function getCardTierClass(p) {
+  if (p.isDummy) return 'fc-shield-dummy';
+  if (p.isIcon) return 'fc-shield-icon card-shimmer';
+  if (p.ovr >= 83) return 'fc-shield-walkout card-shimmer';
+  if (p.ovr >= 75) return 'fc-shield-gold';
+  if (p.ovr >= 70) return 'fc-shield-silver';
+  return 'fc-shield-bronze';
+}
+
+function getStatLabels(pos) {
+  if (pos === 'TW') return ['HEC', 'FAN', 'ABS', 'REF', 'TEM', 'POS'];
+  if (pos === 'TR') return ['TAK', 'MOT', 'OFF', 'DEF', 'JUG', 'EXP'];
+  return ['TEM', 'SCH', 'PAS', 'DRI', 'DEF', 'PHY'];
+}
+
+// Große FC-27-Karte (exakt nach Skizze: Rating links, Name rechts, Bild Mitte, 6 Attribute, unten Nation/Verein/Liga)
+function renderFullCardHTML(p, sizeClass = 'w-56') {
+  const tier = getCardTierClass(p);
+  const nat = NATIONS[p.nation] || { flag: '🏳️', name: p.nation };
+  const club = CLUBS[p.club] || { abbr: 'FC', c1: '#334155', c2: '#ffffff' };
+  const lgAbbr = LEAGUES[p.league] || 'INT';
+  const labels = getStatLabels(p.pos);
+  const accentText = p.ovr >= 83 && !p.isIcon ? 'text-fcVolt' : '';
+
+  return `
+  <div class="${sizeClass} aspect-[2/3] fc-shield ${tier} p-3 flex flex-col justify-between select-none shadow-2xl mx-auto">
+    <!-- Top Header: Rating links, Name rechts -->
+    <div class="flex items-start justify-between pt-2 px-1.5">
+      <div class="flex flex-col items-center leading-none">
+        <span class="font-display text-4xl font-bold tracking-tight ${accentText}">${p.ovr}</span>
+        <span class="text-[11px] font-black tracking-wider opacity-90 -mt-1">${p.pos}</span>
+      </div>
+      <div class="text-right max-w-[68%] pt-1">
+        <div class="font-extrabold text-sm leading-tight truncate uppercase tracking-tight">${p.name}</div>
+        ${p.isIcon ? `<div class="text-[9px] font-black tracking-widest uppercase text-amber-800">★ ICON</div>` : ''}
+      </div>
+    </div>
+
+    <!-- Spielerbild Mitte -->
+    <div class="w-24 h-24 mx-auto -my-1 flex items-center justify-center">
+      ${renderPlayerPortraitSVG(p)}
+    </div>
+
+    <!-- 6 Attribute -->
+    <div class="grid grid-cols-3 gap-x-1.5 gap-y-0.5 px-2 py-1 rounded-lg bg-black/20 backdrop-blur-[1px] text-center">
+      ${labels.map((lbl, i) => `
+        <div class="flex items-center justify-center gap-1 text-[10px]">
+          <span class="font-black ${accentText}">${p.stats[i]}</span>
+          <span class="opacity-75 font-semibold text-[9px]">${lbl}</span>
+        </div>
+      `).join('')}
+    </div>
+
+    <!-- Unten: Nation | Verein | Liga -->
+    <div class="flex items-center justify-center gap-2 pb-2 pt-1">
+      <div class="w-7 h-7 rounded-full bg-black/25 flex items-center justify-center text-sm shadow" title="${nat.name}">${nat.flag}</div>
+      <div class="w-7 h-7 rounded-full flex items-center justify-center text-[8px] font-black shadow border border-white/30" style="background:${club.c1};color:${club.c2}" title="${p.club}">${club.abbr}</div>
+      <div class="px-2 h-6 rounded-full bg-black/30 flex items-center justify-center text-[9px] font-black tracking-wider" title="${p.league}">${lgAbbr}</div>
+    </div>
+  </div>`;
+}
+
+// Kompakte Spielfeld-Karte
+function renderPitchCardHTML(p, expectedPos, onClickStr) {
+  const tier = getCardTierClass(p);
+  const posMatch = p.isDummy || p.pos === expectedPos;
+  return `
+  <button onclick="${onClickStr}" class="group flex flex-col items-center active:scale-95 transition">
+    <div class="w-12 h-16 fc-shield ${tier} p-1 flex flex-col items-center justify-between shadow-lg border ${posMatch ? 'border-white/20' : 'border-amber-400'}">
+      <div class="w-full flex justify-between items-center px-0.5 leading-none">
+        <span class="text-[11px] font-black ${p.ovr >= 83 && !p.isIcon ? 'text-fcVolt' : ''}">${p.ovr}</span>
+        <span class="text-[7px] font-bold opacity-85">${p.pos}</span>
+      </div>
+      <div class="w-7 h-7 -my-1">${renderPlayerPortraitSVG(p)}</div>
+      <div class="text-[7px] font-extrabold truncate w-full text-center pb-0.5 uppercase">${p.name}</div>
+    </div>
+    <span class="mt-0.5 px-1.5 py-0.2 rounded bg-black/75 text-[8px] font-bold ${posMatch ? 'text-slate-200' : 'text-amber-300'}">${expectedPos}</span>
+  </button>`;
+}
+
+/* ============================================================================
+   6. HEADER & NAVIGATION
+   ============================================================================ */
+let currentTab = 'start';
+
+function updateHeader() {
+  const m = getTeamMetrics();
+  document.getElementById('header-club-name').textContent = state.clubName;
+  document.getElementById('header-ovr').textContent = m.ovr;
+  document.getElementById('header-coins').textContent = formatCoins(state.coins);
+  document.getElementById('header-avatar').innerHTML = renderAvatarSVG(state.avatar, 36);
+  document.getElementById('sound-icon').textContent = state.sound ? '🔊' : '🔇';
+}
+
+function toggleSound() {
+  state.sound = !state.sound;
+  AudioFX.enabled = state.sound;
+  if (state.sound) AudioFX.click();
+  saveState();
+}
+
+function switchTab(tab) {
+  AudioFX.click();
+  currentTab = tab;
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    const active = btn.dataset.tab === tab;
+    btn.className = `nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition ${active ? 'bg-fcVolt/15 text-fcVolt' : 'text-slate-400 hover:text-white'}`;
+  });
+  renderCurrentTab();
+}
+
+function renderCurrentTab() {
+  const el = document.getElementById('main-content');
+  el.scrollTop = 0;
+  if (currentTab === 'start') renderStartTab(el);
+  else if (currentTab === 'team') renderTeamTab(el);
+  else if (currentTab === 'packs') renderPacksTab(el);
+  else if (currentTab === 'sbc') renderSBCTab(el);
+  else if (currentTab === 'market') renderMarketTab(el);
+}
+
+/* ============================================================================
+   7. TAB 1: START (PROFIL, AVATAR-CREATOR, MATCH-SIMULATION)
+   ============================================================================ */
+function renderStartTab(el) {
+  const m = getTeamMetrics();
+  const clubValue = state.club.reduce((acc, c) => acc + (PLAYER_MAP[c.playerId]?.price || 0), 0);
+  const dailyFreeLeft = 1 - (state.packLimits.daily['free'] || 0);
+
+  el.innerHTML = `
+  <div class="p-4 space-y-4">
+    <!-- Profil-Karte -->
+    <div class="rounded-2xl bg-gradient-to-br from-[#131e36] to-[#0b1222] border border-white/10 p-4 shadow-xl">
+      <div class="flex items-center gap-3.5">
+        <div class="w-16 h-16 rounded-2xl border-2 border-fcVolt overflow-hidden shrink-0 shadow-lg cursor-pointer" onclick="openAvatarModal()">
+          ${renderAvatarSVG(state.avatar, 64)}
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-2">
+            <h2 class="text-lg font-black text-white truncate">${state.clubName}</h2>
+            <button onclick="openClubNameModal()" class="text-xs px-1.5 py-0.5 rounded bg-white/10 hover:bg-white/20 text-slate-300">✏️</button>
+          </div>
+          <p class="text-xs text-slate-400 mt-0.5">Formation: <span class="text-fcVolt font-bold">${state.formation}</span> • Aufstellungen: <span class="text-fcCyan font-bold">${state.unlockedFormations.length}/9</span></p>
+          <button onclick="openAvatarModal()" class="mt-2 px-3 py-1 rounded-full bg-fcVolt text-black text-[11px] font-extrabold active:scale-95 transition">Avatar anpassen</button>
+        </div>
+      </div>
+
+      <!-- 4 Mini-Stats -->
+      <div class="grid grid-cols-4 gap-2 mt-4 pt-3 border-t border-white/10 text-center">
+        <div class="bg-black/30 rounded-xl py-2">
+          <div class="text-base font-black text-fcVolt">${m.ovr}</div>
+          <div class="text-[9px] text-slate-400 font-bold uppercase">Team OVR</div>
+        </div>
+        <div class="bg-black/30 rounded-xl py-2">
+          <div class="text-base font-black text-white">${state.club.length}</div>
+          <div class="text-[9px] text-slate-400 font-bold uppercase">Karten</div>
+        </div>
+        <div class="bg-black/30 rounded-xl py-2">
+          <div class="text-base font-black text-fcCyan">${state.stats.packsOpened}</div>
+          <div class="text-[9px] text-slate-400 font-bold uppercase">Packs</div>
+        </div>
+        <div class="bg-black/30 rounded-xl py-2">
+          <div class="text-base font-black text-fcGold">${state.stats.matchesWon}</div>
+          <div class="text-[9px] text-slate-400 font-bold uppercase">Siege</div>
+        </div>
+      </div>
+      <div class="mt-2.5 flex items-center justify-between text-[11px] text-slate-400 px-1">
+        <span>Kaderwert: <strong class="text-white">${formatCoins(clubValue)} Coins</strong></span>
+        <button onclick="simulateNewMatchday()" class="text-fcCyan hover:underline font-semibold">🔄 Neuer Spieltag (Reset)</button>
+      </div>
+    </div>
+
+    <!-- Gratis Tages-Pack Banner -->
+    <div class="rounded-2xl bg-gradient-to-r from-emerald-950 via-[#0f1f2e] to-slate-900 border border-fcVolt/40 p-3.5 flex items-center justify-between">
+      <div>
+        <div class="text-xs font-black text-fcVolt uppercase tracking-wider">🎁 Gratis Tages-Pack</div>
+        <div class="text-[11px] text-slate-300 mt-0.5">${dailyFreeLeft > 0 ? 'Dein kostenloses Pack ist bereit!' : 'Heute bereits abgeholt – morgen wieder!'}</div>
+      </div>
+      <button onclick="${dailyFreeLeft > 0 ? "buyAndOpenPack('free')" : "switchTab('packs')"}" class="px-3.5 py-2 rounded-xl font-extrabold text-xs ${dailyFreeLeft > 0 ? 'bg-fcVolt text-black volt-glow' : 'bg-slate-800 text-slate-400'} active:scale-95 transition">
+        ${dailyFreeLeft > 0 ? 'Öffnen' : 'Zu Packs'}
+      </button>
+    </div>
+
+    <!-- Match simulieren -->
+    <div class="rounded-2xl bg-[#0f172a] border border-white/10 p-4">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h3 class="text-sm font-black text-white uppercase tracking-wide">⚽ Match simulieren</h3>
+          <p class="text-[11px] text-slate-400">Spiele mit deiner Startelf um Coins!</p>
+        </div>
+        <span class="text-[10px] font-bold px-2 py-1 rounded-full bg-white/5 text-slate-300">Dein OVR: ${m.ovr}</span>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        ${[
+          { id: 'amateur', name: 'Amateur', ovr: 62, reward: 12000, col: 'from-slate-800 to-slate-900 border-slate-600/40' },
+          { id: 'pro', name: 'Profi', ovr: 76, reward: 26000, col: 'from-sky-950 to-slate-900 border-fcCyan/40' },
+          { id: 'champ', name: 'Champions', ovr: 84, reward: 48000, col: 'from-indigo-950 to-slate-900 border-indigo-400/40' },
+          { id: 'world', name: 'Weltklasse', ovr: 90, reward: 85000, col: 'from-amber-950 to-slate-900 border-fcGold/50' }
+        ].map(lv => `
+          <button onclick="startMatchSim('${lv.name}', ${lv.ovr}, ${lv.reward})" class="p-3 rounded-xl bg-gradient-to-br ${lv.col} border text-left active:scale-95 transition">
+            <div class="flex items-center justify-between">
+              <span class="font-extrabold text-xs text-white">${lv.name}</span>
+              <span class="text-[10px] font-black text-slate-300">OVR ${lv.ovr}</span>
+            </div>
+            <div class="text-[11px] font-bold text-fcGold mt-1.5">Sieg: +${formatCoins(lv.reward)} C</div>
+          </button>
+        `).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+
+function simulateNewMatchday() {
+  state.packLimits.daily = {};
+  state.packLimits.weekly = {};
+  saveState();
+  AudioFX.coin();
+  showToast('Neuer Spieltag! Alle Pack-Limits wurden zurückgesetzt.', 'success');
+  renderCurrentTab();
+}
+
+function openClubNameModal() {
+  openModal(`
+    <div class="p-5 space-y-4">
+      <h3 class="text-base font-black text-white">Vereinsname ändern</h3>
+      <input id="club-name-input" type="text" maxlength="20" value="${state.clubName}" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-white/15 text-white text-sm font-bold focus:outline-none focus:border-fcVolt" />
+      <div class="flex gap-2">
+        <button onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold">Abbrechen</button>
+        <button onclick="saveClubName()" class="flex-1 py-2.5 rounded-xl bg-fcVolt text-black text-xs font-black">Speichern</button>
+      </div>
+    </div>
+  `);
+}
+function saveClubName() {
+  const v = document.getElementById('club-name-input').value.trim();
+  if (v) { state.clubName = v; saveState(); renderCurrentTab(); }
+  closeModal();
+}
+
+function openAvatarModal() {
+  const skins = ['#f7d7be', '#e8b490', '#c68652', '#8d5524', '#5c3317'];
+  const hairCols = ['#1e1b18', '#5c3a21', '#d4a656', '#b91c1c', '#e2e8f0'];
+  const jerseys = ['#c8ff00', '#00e5ff', '#ef4444', '#3b82f6', '#f5c542', '#a855f7', '#ffffff'];
+  const glows = ['#00e5ff', '#c8ff00', '#f5c542', '#ec4899', '#6366f1'];
+
+  const renderInner = () => `
+    <div class="p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-black text-white">Avatar-Creator</h3>
+        <button onclick="randomizeAvatar()" class="px-2.5 py-1 rounded-lg bg-white/10 text-xs font-bold text-fcCyan">🎲 Zufall</button>
+      </div>
+      <div class="w-28 h-28 mx-auto rounded-3xl border-2 border-fcVolt overflow-hidden shadow-xl">
+        ${renderAvatarSVG(state.avatar, 112)}
+      </div>
+      <div class="space-y-3 text-xs">
+        <div>
+          <div class="text-slate-400 font-bold mb-1">Hautton</div>
+          <div class="flex gap-2">${skins.map(s => `<button onclick="setAv('skin','${s}')" class="w-7 h-7 rounded-full border-2 ${state.avatar.skin===s?'border-fcVolt scale-110':'border-white/20'}" style="background:${s}"></button>`).join('')}</div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <div class="text-slate-400 font-bold mb-1">Frisur</div>
+            <div class="flex gap-1.5">${[0,1,2,3].map(h => `<button onclick="setAv('hair',${h})" class="px-2.5 py-1 rounded-lg font-bold ${state.avatar.hair===h?'bg-fcVolt text-black':'bg-slate-800 text-slate-300'}">${h+1}</button>`).join('')}</div>
+          </div>
+          <div>
+            <div class="text-slate-400 font-bold mb-1">Accessoire</div>
+            <div class="flex gap-1.5">${['Ohne','Brille','Band'].map((a,i) => `<button onclick="setAv('acc',${i})" class="px-2 py-1 rounded-lg font-bold ${state.avatar.acc===i?'bg-fcVolt text-black':'bg-slate-800 text-slate-300'}">${a}</button>`).join('')}</div>
+          </div>
+        </div>
+        <div>
+          <div class="text-slate-400 font-bold mb-1">Haarfarbe</div>
+          <div class="flex gap-2">${hairCols.map(c => `<button onclick="setAv('hairColor','${c}')" class="w-7 h-7 rounded-full border-2 ${state.avatar.hairColor===c?'border-fcVolt scale-110':'border-white/20'}" style="background:${c}"></button>`).join('')}</div>
+        </div>
+        <div>
+          <div class="text-slate-400 font-bold mb-1">Trikotfarbe</div>
+          <div class="flex gap-2">${jerseys.map(c => `<button onclick="setAv('jersey','${c}')" class="w-7 h-7 rounded-full border-2 ${state.avatar.jersey===c?'border-fcVolt scale-110':'border-white/20'}" style="background:${c}"></button>`).join('')}</div>
+        </div>
+        <div>
+          <div class="text-slate-400 font-bold mb-1">Hintergrund-Glow</div>
+          <div class="flex gap-2">${glows.map(c => `<button onclick="setAv('glow','${c}')" class="w-7 h-7 rounded-full border-2 ${state.avatar.glow===c?'border-fcVolt scale-110':'border-white/20'}" style="background:${c}"></button>`).join('')}</div>
+        </div>
+      </div>
+      <button onclick="closeModal();renderCurrentTab();" class="w-full py-2.5 rounded-xl bg-fcVolt text-black text-xs font-black">Fertig</button>
+    </div>`;
+  openModal(renderInner());
+}
+function setAv(k, v) { state.avatar[k] = v; saveState(); openAvatarModal(); }
+function randomizeAvatar() {
+  const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+  state.avatar = {
+    skin: pick(['#f7d7be','#e8b490','#c68652','#8d5524']),
+    hair: Math.floor(Math.random() * 4),
+    hairColor: pick(['#1e1b18','#5c3a21','#d4a656','#b91c1c','#e2e8f0']),
+    jersey: pick(['#c8ff00','#00e5ff','#ef4444','#3b82f6','#f5c542','#a855f7']),
+    acc: Math.floor(Math.random() * 3),
+    glow: pick(['#00e5ff','#c8ff00','#f5c542','#ec4899','#6366f1'])
+  };
+  saveState();
+  openAvatarModal();
+}
+
+// Match-Simulation mit Live-Ticker
+function startMatchSim(oppName, oppOvr, winReward) {
+  AudioFX.whoosh();
+  const m = getTeamMetrics();
+  const scorersPool = m.activePlayers.filter(p => !p.isDummy && p.pos !== 'TW');
+  const pickScorer = () => scorersPool.length ? scorersPool[Math.floor(Math.random() * scorersPool.length)].name : '50er-Stürmer';
+
+  let myGoals = 0, oppGoals = 0, minute = 0;
+  const events = [];
+
+  openModal(`
+    <div class="p-5 space-y-4">
+      <div class="text-center">
+        <div class="text-[10px] font-black uppercase tracking-widest text-fcVolt">LIVE MATCH SIMULATION</div>
+        <div class="flex items-center justify-between mt-3 bg-slate-900/90 rounded-2xl p-3.5 border border-white/10">
+          <div class="w-1/3 text-center">
+            <div class="text-xs font-black text-white truncate">${state.clubName}</div>
+            <div class="text-[10px] text-fcVolt font-bold">OVR ${m.ovr}</div>
+          </div>
+          <div class="w-1/3 text-center">
+            <div id="sim-score" class="font-display text-4xl font-bold text-white">0 : 0</div>
+            <div id="sim-min" class="text-[11px] font-black text-fcCyan">0'</div>
+          </div>
+          <div class="w-1/3 text-center">
+            <div class="text-xs font-black text-white">${oppName}</div>
+            <div class="text-[10px] text-slate-400 font-bold">OVR ${oppOvr}</div>
+          </div>
+        </div>
+      </div>
+      <div id="sim-log" class="h-36 overflow-y-auto no-scrollbar bg-black/40 rounded-xl p-3 space-y-1.5 text-xs">
+        <div class="text-slate-400">Anpfiff! Das Stadion tobt...</div>
+      </div>
+      <div id="sim-footer" class="hidden"></div>
+    </div>
+  `, false);
+
+  const diff = (m.ovr - oppOvr) * 0.012;
+  const timer = setInterval(() => {
+    minute += 6;
+    const myChance = Math.max(0.06, Math.min(0.42, 0.17 + diff));
+    const oppChance = Math.max(0.05, Math.min(0.42, 0.17 - diff));
+    const logEl = document.getElementById('sim-log');
+
+    if (Math.random() < myChance) {
+      myGoals++;
+      const s = pickScorer();
+      events.push(`<div class="text-fcVolt font-bold">⚽ ${minute}' TOR für ${state.clubName}! ${s} trifft eiskalt!</div>`);
+      AudioFX.coin();
+    } else if (Math.random() < oppChance) {
+      oppGoals++;
+      events.push(`<div class="text-rose-400 font-semibold">⚽ ${minute}' Gegentor durch ${oppName}.</div>`);
+    }
+
+    document.getElementById('sim-score').textContent = `${myGoals} : ${oppGoals}`;
+    document.getElementById('sim-min').textContent = minute >= 90 ? '90\' ENDE' : `${minute}'`;
+    if (events.length) {
+      logEl.innerHTML = events.join('');
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    if (minute >= 90) {
+      clearInterval(timer);
+      state.stats.matchesPlayed++;
+      let earned = 0, resText = '';
+      if (myGoals > oppGoals) {
+        state.stats.matchesWon++;
+        earned = winReward;
+        resText = `SIEG! +${formatCoins(earned)} Coins`;
+      } else if (myGoals === oppGoals) {
+        earned = Math.round(winReward * 0.45);
+        resText = `UNENTSCHIEDEN! +${formatCoins(earned)} Coins`;
+      } else {
+        earned = Math.round(winReward * 0.2);
+        resText = `NIEDERLAGE • Trostpreis +${formatCoins(earned)} Coins`;
+      }
+      state.coins += earned;
+      saveState();
+      const foot = document.getElementById('sim-footer');
+      foot.classList.remove('hidden');
+      foot.innerHTML = `
+        <div class="text-center font-black text-sm ${myGoals > oppGoals ? 'text-fcVolt' : 'text-fcGold'} mb-3">${resText}</div>
+        <button onclick="closeModal();renderCurrentTab();" class="w-full py-2.5 rounded-xl bg-fcVolt text-black text-xs font-black">Weiter</button>
+      `;
+    }
+  }, 180);
+}
+
+/* ============================================================================
+   8. TAB 2: TEAM (AUFSTELLUNG + TRAINER + ERSATZBANK AUF EINEM TAB)
+   ============================================================================ */
+let benchFilter = 'ALLE';
+
+function renderTeamTab(el) {
+  const m = getTeamMetrics();
+  const form = getFormationObj();
+
+  // Spieler, die NICHT in Startelf oder Coach-Slot sind
+  const usedUids = new Set([...state.lineup.filter(Boolean), state.coachSlot].filter(Boolean));
+  let bench = state.club
+    .filter(c => !usedUids.has(c.uid))
+    .map(c => ({ ...PLAYER_MAP[c.playerId], uid: c.uid }))
+    .filter(Boolean)
+    .sort((a, b) => b.ovr - a.ovr);
+
+  if (benchFilter !== 'ALLE') {
+    const groups = {
+      TW: ['TW'], ABW: ['LV','IV','RV'], MIT: ['ZDM','ZM','ZOM'], ANG: ['LF','ST','RF'], TR: ['TR']
+    };
+    bench = bench.filter(p => groups[benchFilter].includes(p.pos));
+  }
+
+  el.innerHTML = `
+  <div class="p-3 space-y-3">
+    <!-- Top Team Bar -->
+    <div class="flex items-center justify-between gap-2 bg-[#0f172a] border border-white/10 rounded-2xl p-2.5">
+      <div class="flex items-center gap-2">
+        <div class="px-2.5 py-1 rounded-xl bg-fcVolt/15 border border-fcVolt/40 text-center">
+          <div class="text-[9px] text-slate-300 font-bold leading-none">TEAM</div>
+          <div class="text-base font-black text-fcVolt leading-tight">${m.ovr}</div>
+        </div>
+        <div class="text-[10px] leading-tight">
+          <div class="font-bold text-white">Trainer-Bonus: <span class="text-fcCyan">+${m.coachBonus} OVR</span></div>
+          <div class="text-slate-400">${m.chemMatches} Liga/Nation-Treffer</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button onclick="openFormationModal()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 border border-fcCyan/40 text-xs font-black text-fcCyan active:scale-95 transition">${state.formation} ▾</button>
+        <button onclick="autoBestSquad()" class="px-2.5 py-1.5 rounded-xl bg-fcVolt text-black text-[11px] font-black active:scale-95 transition">Beste Elf</button>
+      </div>
+    </div>
+
+    <!-- Spielfeld -->
+    <div class="relative w-full aspect-[4/5] rounded-2xl pitch-bg border-2 border-emerald-400/25 overflow-hidden shadow-2xl">
+      <!-- Spielfeldlinien -->
+      <div class="absolute inset-3 border border-white/20 rounded-lg pointer-events-none"></div>
+      <div class="absolute top-1/2 inset-x-3 border-t border-white/20 pointer-events-none"></div>
+      <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-20 h-20 rounded-full border border-white/20 pointer-events-none"></div>
+      <div class="absolute top-3 left-1/2 -translate-x-1/2 w-36 h-12 border-b border-x border-white/20 pointer-events-none"></div>
+      <div class="absolute bottom-3 left-1/2 -translate-x-1/2 w-36 h-12 border-t border-x border-white/20 pointer-events-none"></div>
+
+      <!-- 11 Positions-Slots -->
+      ${form.slots.map((slot, idx) => {
+        const p = m.activePlayers[idx];
+        return `<div class="absolute -translate-x-1/2 -translate-y-1/2" style="left:${slot.x}%;top:${slot.y}%">
+          ${renderPitchCardHTML(p, slot.pos, `openSlotModal(${idx})`)}
+        </div>`;
+      }).join('')}
+
+      <!-- Trainer-Slot unten rechts an der Seitenlinie -->
+      <div class="absolute right-2 bottom-2 bg-black/50 backdrop-blur-sm p-1 rounded-xl border border-fcGold/40">
+        ${renderPitchCardHTML(m.coach, 'TR', `openSlotModal(-1)`)}
+      </div>
+    </div>
+
+    <!-- Reservebank / Verein direkt im selben Tab -->
+    <div class="rounded-2xl bg-[#0f172a] border border-white/10 p-3">
+      <div class="flex items-center justify-between mb-2">
+        <h3 class="text-xs font-black text-white uppercase tracking-wider">Reservebank & Verein (${bench.length})</h3>
+      </div>
+      <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-2">
+        ${['ALLE','TW','ABW','MIT','ANG','TR'].map(f => `
+          <button onclick="benchFilter='${f}';renderCurrentTab();" class="px-3 py-1 rounded-full text-[11px] font-bold shrink-0 ${benchFilter===f ? 'bg-fcVolt text-black' : 'bg-slate-800 text-slate-300'}">${f}</button>
+        `).join('')}
+      </div>
+      ${bench.length === 0
+        ? `<div class="text-center py-6 text-xs text-slate-400">Keine weiteren Karten auf der Bank. Öffne Packs oder kaufe Spieler auf dem Markt!</div>`
+        : `<div class="space-y-1.5 max-h-64 overflow-y-auto no-scrollbar">
+            ${bench.map(p => `
+              <div class="flex items-center justify-between bg-slate-900/90 border border-white/5 rounded-xl p-2">
+                <div class="flex items-center gap-2.5 min-w-0" onclick="openPlayerDetailModal('${p.uid}')">
+                  <div class="w-9 h-10 fc-shield ${getCardTierClass(p)} flex items-center justify-center font-black text-xs shrink-0">${p.ovr}</div>
+                  <div class="min-w-0">
+                    <div class="text-xs font-extrabold text-white truncate">${p.name} <span class="text-[10px] text-fcCyan">${p.pos}</span></div>
+                    <div class="text-[10px] text-slate-400 truncate">${NATIONS[p.nation]?.flag || ''} ${p.club} • ${formatCoins(p.sellPrice)} C</div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button onclick="quickSubIn('${p.uid}')" class="px-2.5 py-1.5 rounded-lg bg-fcVolt/15 text-fcVolt border border-fcVolt/30 text-[10px] font-black active:scale-95">Einwechseln</button>
+                  <button onclick="sellClubCard('${p.uid}')" class="px-2 py-1.5 rounded-lg bg-rose-950/70 text-rose-300 border border-rose-500/30 text-[10px] font-bold active:scale-95">💰</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>`
+      }
+    </div>
+  </div>`;
+}
+
+// Aufstellungs-Modal (3 Start + 6 freischaltbar)
+function openFormationModal() {
+  openModal(`
+    <div class="p-4 space-y-3 max-h-[80dvh] flex flex-col">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-black text-white">Aufstellungen (${state.unlockedFormations.length}/9)</h3>
+          <p class="text-[11px] text-slate-400">Weitere Aufstellungen findest du in Packs!</p>
+        </div>
+        <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 font-bold">✕</button>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5 overflow-y-auto no-scrollbar pr-0.5">
+        ${FORMATIONS.map(f => {
+          const unlocked = state.unlockedFormations.includes(f.id);
+          const active = state.formation === f.id;
+          return `
+          <button ${unlocked ? `onclick="changeFormation('${f.id}')"` : `onclick="showToast('In Packs freischaltbar!','info')"`}
+            class="p-2.5 rounded-2xl border text-left transition ${active ? 'bg-fcVolt/15 border-fcVolt' : unlocked ? 'bg-slate-900 border-white/10 hover:border-fcCyan/50' : 'bg-slate-950/80 border-white/5 opacity-60'}">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="font-black text-sm ${active ? 'text-fcVolt' : 'text-white'}">${f.name}</span>
+              <span class="text-[10px]">${active ? '✅' : unlocked ? '🔓' : '🔒'}</span>
+            </div>
+            <!-- Mini-Spielfeld Vorschau -->
+            <div class="relative w-full aspect-[4/3] rounded-lg bg-emerald-950/90 border border-emerald-500/20 overflow-hidden mb-1.5">
+              ${f.slots.map(s => `<span class="absolute w-2 h-2 -translate-x-1/2 -translate-y-1/2 rounded-full ${unlocked ? 'bg-fcVolt' : 'bg-slate-500'}" style="left:${s.x}%;top:${s.y}%"></span>`).join('')}
+            </div>
+            <div class="text-[10px] font-semibold ${unlocked ? 'text-slate-300' : 'text-amber-400'}">${unlocked ? f.tag : 'In Packs erhältlich'}</div>
+          </button>`;
+        }).join('')}
+      </div>
+    </div>
+  `);
+}
+
+function changeFormation(newId) {
+  if (!state.unlockedFormations.includes(newId)) return;
+  const oldForm = getFormationObj();
+  const newForm = getFormationObj(newId);
+  const currentPlayers = state.lineup.map((uid, i) => ({ uid, p: getClubItem(uid), oldPos: oldForm.slots[i].pos })).filter(x => x.p);
+
+  const newLineup = Array(11).fill(null);
+  const used = new Set();
+
+  // Erst exakt passende Positionen übernehmen
+  newForm.slots.forEach((slot, idx) => {
+    const match = currentPlayers.find(x => !used.has(x.uid) && x.p.pos === slot.pos);
+    if (match) { newLineup[idx] = match.uid; used.add(match.uid); }
+  });
+  // Nicht passende wandern automatisch auf die Bank, freie Slots = null (50er Karte)
+  state.formation = newId;
+  state.lineup = newLineup;
+  saveState();
+  AudioFX.click();
+  closeModal();
+  showToast(`Aufstellung auf ${newId} geändert!`, 'success');
+  renderCurrentTab();
+}
+
+// Slot-Modal: Karte groß ansehen, Tauschen mit Bank oder Entfernen (-> 50er Karte)
+function openSlotModal(slotIdx) {
+  const isCoach = slotIdx === -1;
+  const form = getFormationObj();
+  const expectedPos = isCoach ? 'TR' : form.slots[slotIdx].pos;
+  const currentUid = isCoach ? state.coachSlot : state.lineup[slotIdx];
+  const currentP = getClubItem(currentUid) || makeDummy(expectedPos);
+
+  const usedUids = new Set([...state.lineup.filter(Boolean), state.coachSlot].filter(Boolean));
+  const candidates = state.club
+    .filter(c => !usedUids.has(c.uid))
+    .map(c => ({ ...PLAYER_MAP[c.playerId], uid: c.uid }))
+    .filter(p => isCoach ? p.pos === 'TR' : p.pos !== 'TR')
+    .sort((a, b) => (b.pos === expectedPos ? 100 : 0) + b.ovr - ((a.pos === expectedPos ? 100 : 0) + a.ovr));
+
+  openModal(`
+    <div class="p-4 space-y-3 max-h-[86dvh] flex flex-col">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-black text-fcCyan uppercase">Position: ${expectedPos}</span>
+        <button onclick="closeModal()" class="w-7 h-7 rounded-full bg-slate-800 text-slate-300 text-xs font-bold">✕</button>
+      </div>
+      ${renderFullCardHTML(currentP, 'w-44')}
+      ${!currentP.isDummy ? `
+        <button onclick="removeFromSlot(${slotIdx})" class="w-full py-2 rounded-xl bg-rose-950/80 border border-rose-500/40 text-rose-200 text-xs font-bold active:scale-95">
+          Aus Aufstellung entfernen (50er-Karte rückt nach)
+        </button>` : ''}
+      <div class="text-xs font-black text-white pt-1">Mit Reservebank tauschen:</div>
+      <div class="overflow-y-auto no-scrollbar space-y-1.5 max-h-44">
+        ${candidates.length === 0
+          ? `<div class="text-center py-4 text-xs text-slate-400">Keine passenden Spieler auf der Bank.</div>`
+          : candidates.map(c => `
+            <button onclick="assignToSlot(${slotIdx}, '${c.uid}')" class="w-full flex items-center justify-between p-2 rounded-xl bg-slate-900 border ${c.pos===expectedPos ? 'border-fcVolt/40' : 'border-white/5'} active:scale-95">
+              <div class="flex items-center gap-2">
+                <span class="px-1.5 py-0.5 rounded bg-slate-800 text-xs font-black ${c.ovr>=83?'text-fcVolt':'text-white'}">${c.ovr}</span>
+                <span class="text-xs font-bold text-white">${c.name}</span>
+                <span class="text-[10px] font-bold ${c.pos===expectedPos?'text-fcVolt':'text-amber-300'}">${c.pos}</span>
+              </div>
+              <span class="text-[10px] font-black text-fcCyan">Einsetzen →</span>
+            </button>
+          `).join('')}
+      </div>
+    </div>
+  `);
+}
+
+function assignToSlot(slotIdx, uid) {
+  if (slotIdx === -1) state.coachSlot = uid;
+  else state.lineup[slotIdx] = uid;
+  saveState();
+  AudioFX.click();
+  closeModal();
+  renderCurrentTab();
+}
+
+function removeFromSlot(slotIdx) {
+  if (slotIdx === -1) state.coachSlot = null;
+  else state.lineup[slotIdx] = null;
+  saveState();
+  AudioFX.click();
+  closeModal();
+  showToast('Entfernt – 50er-Karte wurde automatisch eingesetzt.', 'info');
+  renderCurrentTab();
+}
+
+function quickSubIn(uid) {
+  const p = getClubItem(uid);
+  if (!p) return;
+  if (p.pos === 'TR') {
+    state.coachSlot = uid;
+    saveState(); AudioFX.click(); renderCurrentTab();
+    showToast(`${p.name} ist jetzt dein Trainer!`, 'success');
+    return;
+  }
+  const form = getFormationObj();
+  // Suche passenden freien Slot oder schwächsten passenden Slot
+  let bestIdx = form.slots.findIndex((s, i) => s.pos === p.pos && !state.lineup[i]);
+  if (bestIdx === -1) {
+    let minOvr = 999;
+    form.slots.forEach((s, i) => {
+      if (s.pos === p.pos) {
+        const cur = getClubItem(state.lineup[i]);
+        const ovr = cur ? cur.ovr : 50;
+        if (ovr < minOvr) { minOvr = ovr; bestIdx = i; }
+      }
+    });
+  }
+  if (bestIdx === -1) {
+    // Fallback: erster freier Slot
+    bestIdx = state.lineup.findIndex(x => !x);
+  }
+  if (bestIdx === -1) {
+    showToast(`Keine passende Position (${p.pos}) in ${state.formation}. Tippe direkt auf einen Slot!`, 'info');
+    return;
+  }
+  state.lineup[bestIdx] = uid;
+  saveState(); AudioFX.click(); renderCurrentTab();
+  showToast(`${p.name} eingewechselt!`, 'success');
+}
+
+function autoBestSquad() {
+  const form = getFormationObj();
+  const all = state.club.map(c => ({ ...PLAYER_MAP[c.playerId], uid: c.uid })).filter(Boolean);
+  const used = new Set();
+  const newLineup = Array(11).fill(null);
+
+  // 1. Beste passende Spieler je Position
+  form.slots.forEach((slot, idx) => {
+    const match = all.filter(p => !used.has(p.uid) && p.pos === slot.pos).sort((a,b) => b.ovr - a.ovr)[0];
+    if (match) { newLineup[idx] = match.uid; used.add(match.uid); }
+  });
+  // 2. Restliche Slots mit besten übrigen Feldspielern
+  form.slots.forEach((slot, idx) => {
+    if (!newLineup[idx]) {
+      const any = all.filter(p => !used.has(p.uid) && p.pos !== 'TR' && (slot.pos === 'TW' ? p.pos === 'TW' : p.pos !== 'TW')).sort((a,b) => b.ovr - a.ovr)[0];
+      if (any) { newLineup[idx] = any.uid; used.add(any.uid); }
+    }
+  });
+  const bestCoach = all.filter(p => p.pos === 'TR').sort((a,b) => b.ovr - a.ovr)[0];
+  state.lineup = newLineup;
+  state.coachSlot = bestCoach ? bestCoach.uid : null;
+  saveState(); AudioFX.coin(); renderCurrentTab();
+  showToast('Beste verfügbare Elf aufgestellt!', 'success');
+}
+
+function openPlayerDetailModal(uid) {
+  const p = getClubItem(uid);
+  if (!p) return;
+  openModal(`
+    <div class="p-5 space-y-4">
+      ${renderFullCardHTML(p, 'w-52')}
+      <div class="flex gap-2">
+        <button onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 text-slate-200 text-xs font-bold">Schließen</button>
+        <button onclick="sellClubCard('${p.uid}');closeModal();" class="flex-1 py-2.5 rounded-xl bg-rose-900/80 text-rose-100 text-xs font-black">Verkaufen (+${formatCoins(p.sellPrice)} C)</button>
+      </div>
+    </div>
+  `);
+}
+
+function sellClubCard(uid) {
+  const p = getClubItem(uid);
+  if (!p) return;
+  // Falls in Startelf/Coach -> Anti-Schummel: 50er-Karte rückt automatisch nach (null)
+  const idx = state.lineup.indexOf(uid);
+  if (idx !== -1) state.lineup[idx] = null;
+  if (state.coachSlot === uid) state.coachSlot = null;
+
+  state.club = state.club.filter(c => c.uid !== uid);
+  state.coins += p.sellPrice;
+  saveState();
+  AudioFX.coin();
+  showToast(`${p.name} für ${formatCoins(p.sellPrice)} Coins verkauft!`, 'success');
+  renderCurrentTab();
+}
+
+/* ============================================================================
+   9. TAB 3: PACKS & 60FPS TUNNEL-WALKOUT (AB 83+)
+   ============================================================================ */
+const PACK_DEFS = [
+  {
+    id: 'free', name: 'Gratis Tages-Pack', desc: '1 Spieler/Trainer • Täglich kostenlos',
+    price: 0, limitType: 'daily', max: 1, count: 1, formChance: 0.12,
+    minOvr: 65, color: 'from-emerald-900 to-slate-900 border-fcVolt/50',
+    odds: [
+      { label: '65–74 OVR', pct: 58, min: 65, max: 74 },
+      { label: '75–82 OVR', pct: 32, min: 75, max: 82 },
+      { label: '83–86 OVR (Walkout)', pct: 8, min: 83, max: 86 },
+      { label: '87+ & Legenden', pct: 2, min: 87, max: 99 }
+    ]
+  },
+  {
+    id: 'p70', name: '70+ Pack', desc: 'Solider Kader-Aufbau • Chance auf alle Stars',
+    price: 15000, limitType: 'daily', max: 5, count: 1, formChance: 0.15,
+    minOvr: 70, color: 'from-slate-800 to-slate-950 border-slate-400/40',
+    odds: [
+      { label: '70–79 OVR', pct: 68, min: 70, max: 79 },
+      { label: '80–82 OVR', pct: 21, min: 80, max: 82 },
+      { label: '83–86 OVR (Walkout)', pct: 8.5, min: 83, max: 86 },
+      { label: '87+ & Legenden', pct: 2.5, min: 87, max: 99 }
+    ]
+  },
+  {
+    id: 'p80', name: '80+ Gold Pack', desc: 'Garantiert 80+ • Solide Walkout-Chance',
+    price: 42000, limitType: 'daily', max: 3, count: 1, formChance: 0.22,
+    minOvr: 80, color: 'from-amber-900/70 to-slate-950 border-fcGold/50',
+    odds: [
+      { label: '80–82 OVR', pct: 56, min: 80, max: 82 },
+      { label: '83–86 OVR (Walkout)', pct: 32, min: 83, max: 86 },
+      { label: '87–91 OVR', pct: 10, min: 87, max: 91 },
+      { label: '90+ Legende (ICON)', pct: 2, min: 90, max: 99, iconOnly: true }
+    ]
+  },
+  {
+    id: 'p85', name: '85+ Walkout Pack', desc: 'Garantierter 85+ Tunnel-Walkout!',
+    price: 95000, limitType: 'daily', max: 2, count: 1, formChance: 0.30,
+    minOvr: 85, color: 'from-cyan-950 to-slate-950 border-fcCyan/60',
+    odds: [
+      { label: '85–86 OVR (Walkout)', pct: 55, min: 85, max: 86 },
+      { label: '87–89 OVR', pct: 32, min: 87, max: 89 },
+      { label: '90–92 OVR', pct: 9, min: 90, max: 92 },
+      { label: '90+ Legende (ICON)', pct: 4, min: 90, max: 99, iconOnly: true }
+    ]
+  },
+  {
+    id: 'spec_tactic', name: 'Taktik & Stars Pack', desc: 'Garantierte NEUE Aufstellung + 82+ Spieler!',
+    price: 75000, limitType: 'weekly', max: 2, count: 1, formChance: 1.0,
+    minOvr: 82, color: 'from-purple-950 to-slate-950 border-purple-400/60',
+    badge: 'SPECIAL • WOCHE',
+    odds: [
+      { label: 'Neue Aufstellung', pct: 100, infoOnly: true },
+      { label: '82–84 OVR', pct: 50, min: 82, max: 84 },
+      { label: '85–88 OVR (Walkout)', pct: 40, min: 85, max: 88 },
+      { label: '89+ & Legenden', pct: 10, min: 89, max: 99 }
+    ]
+  },
+  {
+    id: 'spec_elite', name: 'Elite Mega Pack', desc: 'Garantiert 86+ Star & erhöhte ICON-Chance',
+    price: 165000, limitType: 'weekly', max: 2, count: 1, formChance: 0.45,
+    minOvr: 86, color: 'from-indigo-950 to-slate-950 border-fcVolt/60',
+    badge: 'SPECIAL • WOCHE',
+    odds: [
+      { label: '86–87 OVR', pct: 46, min: 86, max: 87 },
+      { label: '88–91 OVR', pct: 40, min: 88, max: 91 },
+      { label: '90+ Legende (ICON)', pct: 14, min: 90, max: 99, iconOnly: true }
+    ]
+  },
+  {
+    id: 'spec_legend', name: 'Legenden-Jäger Pack', desc: 'Top-Walkout + höchste ICON-Wahrscheinlichkeit',
+    price: 260000, limitType: 'weekly', max: 1, count: 1, formChance: 0.65,
+    minOvr: 87, color: 'from-amber-900 via-yellow-950 to-slate-950 border-fcIcon/70',
+    badge: 'SPECIAL • WOCHE',
+    odds: [
+      { label: '87–89 OVR', pct: 45, min: 87, max: 89 },
+      { label: '90–92 OVR', pct: 25, min: 90, max: 92 },
+      { label: '90+ Legende (ICON)', pct: 30, min: 90, max: 99, iconOnly: true }
+    ]
+  }
+];
+
+function getPackRemaining(pack) {
+  const used = state.packLimits[pack.limitType][pack.id] || 0;
+  return Math.max(0, pack.max - used);
+}
+
+function renderPacksTab(el) {
+  el.innerHTML = `
+  <div class="p-4 space-y-3">
+    <div class="flex items-center justify-between">
+      <div>
+        <h2 class="text-base font-black text-white uppercase tracking-wide">Pack-Shop</h2>
+        <p class="text-[11px] text-slate-400">Ab Rating 83+ startet der Stadion-Tunnel Walkout!</p>
+      </div>
+      <span class="text-[10px] px-2 py-1 rounded-full bg-fcVolt/10 text-fcVolt font-bold">Aufstellungen: ${state.unlockedFormations.length}/9</span>
+    </div>
+
+    ${PACK_DEFS.map(p => {
+      const rem = getPackRemaining(p);
+      const disabled = rem <= 0 || state.coins < p.price;
+      return `
+      <div class="rounded-2xl bg-gradient-to-br ${p.color} border p-3.5 shadow-lg relative overflow-hidden">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            ${p.badge ? `<span class="inline-block mb-1 px-2 py-0.5 rounded bg-fcVolt text-black text-[9px] font-black">${p.badge}</span>` : ''}
+            <h3 class="text-sm font-black text-white">${p.name}</h3>
+            <p class="text-[11px] text-slate-300 mt-0.5">${p.desc}</p>
+          </div>
+          <button onclick="openOddsModal('${p.id}')" class="w-7 h-7 rounded-full bg-black/40 border border-white/20 text-xs font-black text-slate-200 shrink-0" title="Wahrscheinlichkeiten">i</button>
+        </div>
+        <div class="flex items-center justify-between mt-3 pt-2.5 border-t border-white/10">
+          <span class="text-[11px] font-bold ${rem > 0 ? 'text-fcCyan' : 'text-rose-400'}">
+            Verfügbar: ${rem}/${p.max} (${p.limitType === 'daily' ? 'Tag' : 'Woche'})
+          </span>
+          <button onclick="buyAndOpenPack('${p.id}')" ${disabled ? 'disabled' : ''}
+            class="px-4 py-2 rounded-xl text-xs font-black transition active:scale-95 ${disabled ? 'bg-slate-800 text-slate-500 cursor-not-allowed' : 'bg-fcVolt text-black shadow-lg'}">
+            ${p.price === 0 ? 'GRATIS' : formatCoins(p.price) + ' C'}
+          </button>
+        </div>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
+function openOddsModal(packId) {
+  const p = PACK_DEFS.find(x => x.id === packId);
+  if (!p) return;
+  openModal(`
+    <div class="p-5 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-black text-white">${p.name} – Wahrscheinlichkeiten</h3>
+        <button onclick="closeModal()" class="w-7 h-7 rounded-full bg-slate-800 text-slate-300 text-xs font-bold">✕</button>
+      </div>
+      <div class="space-y-1.5 text-xs">
+        ${p.odds.map(o => `
+          <div class="flex items-center justify-between bg-slate-900 rounded-xl px-3 py-2 border border-white/5">
+            <span class="text-slate-200 font-semibold">${o.label}</span>
+            <span class="font-black text-fcVolt">${o.pct}%</span>
+          </div>
+        `).join('')}
+        <div class="flex items-center justify-between bg-slate-900 rounded-xl px-3 py-2 border border-fcCyan/20">
+          <span class="text-fcCyan font-semibold">Bonus: Neue Aufstellung</span>
+          <span class="font-black text-fcCyan">${Math.round(p.formChance * 100)}%</span>
+        </div>
+      </div>
+      <p class="text-[10px] text-slate-400">Wie in EA FC 27 gilt: Theoretisch ist jeder Top-Spieler ziehbar – höhere Packs erhöhen die Walkout- und Legenden-Wahrscheinlichkeit deutlich.</p>
+    </div>
+  `);
+}
+
+function rollPlayerFromOdds(odds) {
+  const roll = Math.random() * 100;
+  let acc = 0;
+  let chosen = odds.find(o => !o.infoOnly);
+  for (const o of odds) {
+    if (o.infoOnly) continue;
+    acc += o.pct;
+    if (roll <= acc) { chosen = o; break; }
+  }
+  let pool = PLAYERS.filter(p => {
+    if (chosen.iconOnly) return p.isIcon;
+    return p.ovr >= chosen.min && p.ovr <= chosen.max;
+  });
+  if (!pool.length) pool = PLAYERS;
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
+function buyAndOpenPack(packId) {
+  const pack = PACK_DEFS.find(x => x.id === packId);
+  if (!pack) return;
+  if (getPackRemaining(pack) <= 0) { showToast('Pack-Limit erreicht!', 'error'); return; }
+  if (state.coins < pack.price) { showToast('Nicht genug Coins!', 'error'); return; }
+
+  state.coins -= pack.price;
+  state.packLimits[pack.limitType][pack.id] = (state.packLimits[pack.limitType][pack.id] || 0) + 1;
+  state.stats.packsOpened++;
+
+  const pulled = rollPlayerFromOdds(pack.odds);
+  let newFormation = null;
+  const locked = FORMATIONS.filter(f => !state.unlockedFormations.includes(f.id));
+  if (locked.length && Math.random() < pack.formChance) {
+    newFormation = locked[Math.floor(Math.random() * locked.length)];
+    state.unlockedFormations.push(newFormation.id);
+  }
+
+  saveState();
+  startPackOpeningAnimation(pulled, newFormation);
+}
+
+// 60FPS CANVAS TUNNEL WALKOUT (ab 83+) & SCHNELLER BURST (<83)
+let walkoutRAF = null;
+function startPackOpeningAnimation(player, newFormation = null) {
+  const overlay = document.getElementById('walkout-overlay');
+  const canvas = document.getElementById('walkout-canvas');
+  const stage = document.getElementById('walkout-stage');
+  overlay.classList.remove('hidden');
+
+  // Canvas Größe exakt anpassen
+  const rect = overlay.getBoundingClientRect();
+  canvas.width = rect.width * window.devicePixelRatio;
+  canvas.height = rect.height * window.devicePixelRatio;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+  const W = rect.width, H = rect.height;
+
+  const isWalkout = player.ovr >= 83;
+  const themeColor = player.isIcon ? '#fff4cc' : isWalkout ? '#c8ff00' : '#00e5ff';
+  const clubObj = CLUBS[player.club] || { c1: '#c8ff00', c2: '#ffffff', abbr: 'FC' };
+  const natObj = NATIONS[player.nation] || { flag: '🏳️', name: player.nation };
+
+  let startTime = performance.now();
+  let speed = isWalkout ? 1.4 : 2.2;
+  let phase = 0;
+  AudioFX.whoosh();
+
+  // Tunnel-Bögen & Partikel
+  const rings = Array.from({ length: 14 }, (_, i) => ({ z: i / 14 }));
+  const particles = Array.from({ length: 45 }, () => ({
+    x: (Math.random() - 0.5) * W, y: (Math.random() - 0.5) * H,
+    vx: (Math.random() - 0.5) * 4, vy: (Math.random() - 0.5) * 4,
+    r: Math.random() * 2.5 + 1
+  }));
+
+  function draw(now) {
+    const t = (now - startTime) / 1000;
+    ctx.fillStyle = '#04070e';
+    ctx.fillRect(0, 0, W, H);
+
+    const cx = W / 2, cy = H / 2;
+
+    // 3D Tunnel-Fahrt in Ich-Perspektive
+    rings.forEach(r => {
+      r.z -= 0.014 * speed;
+      if (r.z <= 0.02) r.z += 1;
+      const scale = 1 / r.z;
+      const rw = Math.min(W * 1.4, 28 * scale);
+      const rh = Math.min(H * 1.4, 42 * scale);
+      const alpha = Math.max(0, Math.min(0.85, (1 - r.z) * 0.9));
+
+      ctx.strokeStyle = phase === 3 ? clubObj.c1 : themeColor;
+      ctx.globalAlpha = alpha * 0.65;
+      ctx.lineWidth = Math.max(1, 3.2 * (1 - r.z));
+      ctx.beginPath();
+      ctx.roundRect(cx - rw / 2, cy - rh / 2, rw, rh, 18 * (1 - r.z));
+      ctx.stroke();
+    });
+
+    // Partikel / Speedlines
+    ctx.globalAlpha = 0.8;
+    ctx.fillStyle = themeColor;
+    particles.forEach(pt => {
+      pt.x += pt.vx * (phase >= 4 ? 1.5 : 0.4);
+      pt.y += pt.vy * (phase >= 4 ? 1.5 : 0.4);
+      if (Math.abs(pt.x) > W/2) pt.x = (Math.random() - 0.5) * 60;
+      if (Math.abs(pt.y) > H/2) pt.y = (Math.random() - 0.5) * 60;
+      ctx.beginPath();
+      ctx.arc(cx + pt.x, cy + pt.y, pt.r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+
+    walkoutRAF = requestAnimationFrame(draw);
+  }
+  walkoutRAF = requestAnimationFrame(draw);
+
+  if (!isWalkout) {
+    // Schneller Burst unter 83
+    stage.innerHTML = `<div class="text-fcCyan font-black text-xl tracking-widest animate-pulse">PACK WIRD GEÖFFNET...</div>`;
+    setTimeout(() => showFinalPull(player, newFormation), 750);
+    return;
+  }
+
+  // WALKOUT SEQUENZ (wie EA FC Mobile: Nation -> Position -> Verein -> Kartenauflösung)
+  const steps = [
+    {
+      delay: 150,
+      run: () => {
+        phase = 1; AudioFX.walkoutStep(0);
+        stage.innerHTML = `
+          <div class="anim-pop space-y-2">
+            <div class="text-xs font-black tracking-[0.3em] text-fcVolt uppercase">${player.isIcon ? '★ ICON WALKOUT ★' : 'WALKOUT'}</div>
+            <div class="text-7xl drop-shadow-2xl">${natObj.flag}</div>
+            <div class="font-display text-4xl font-bold text-white tracking-wider uppercase">${natObj.name}</div>
+          </div>`;
+      }
+    },
+    {
+      delay: 1250,
+      run: () => {
+        phase = 2; AudioFX.walkoutStep(1);
+        stage.innerHTML = `
+          <div class="anim-pop">
+            <div class="text-xs font-black tracking-[0.25em] text-slate-300 uppercase mb-2">POSITION</div>
+            <div class="w-28 h-28 mx-auto rounded-3xl bg-black/60 border-2 border-fcVolt flex items-center justify-center shadow-2xl">
+              <span class="font-display text-6xl font-bold text-fcVolt">${player.pos}</span>
+            </div>
+          </div>`;
+      }
+    },
+    {
+      delay: 2300,
+      run: () => {
+        phase = 3; AudioFX.walkoutStep(2);
+        stage.innerHTML = `
+          <div class="anim-pop space-y-3">
+            <div class="text-xs font-black tracking-[0.25em] text-slate-300 uppercase">VEREIN</div>
+            <div class="w-28 h-28 mx-auto rounded-full flex items-center justify-center text-3xl font-black border-4 border-white/80 shadow-2xl" style="background:${clubObj.c1};color:${clubObj.c2}">
+              ${clubObj.abbr}
+            </div>
+            <div class="font-display text-4xl font-bold text-white uppercase tracking-wide">${player.club}</div>
+          </div>`;
+      }
+    },
+    {
+      delay: 3400,
+      run: () => {
+        phase = 4; speed = 0.4;
+        showFinalPull(player, newFormation);
+      }
+    }
+  ];
+
+  steps.forEach(s => setTimeout(s.run, s.delay));
+}
+
+let pendingPull = null;
+function showFinalPull(player, newFormation) {
+  AudioFX.reveal(player.isIcon);
+  pendingPull = player;
+  const isDup = state.club.some(c => c.playerId === player.id);
+  const stage = document.getElementById('walkout-stage');
+
+  stage.innerHTML = `
+    <div class="w-full max-w-xs space-y-3 anim-reveal">
+      ${newFormation ? `
+        <div class="px-3 py-2 rounded-2xl bg-purple-950/90 border border-purple-400 text-center shadow-xl">
+          <div class="text-[10px] font-black text-purple-300 uppercase tracking-widest">📋 NEUE AUFSTELLUNG FREIGESCHALTET!</div>
+          <div class="text-base font-black text-white">${newFormation.name} (${newFormation.tag})</div>
+        </div>` : ''}
+
+      ${renderFullCardHTML(player, 'w-56')}
+
+      ${isDup ? `<div class="text-[11px] font-bold text-amber-300">Hinweis: Du besitzt diese Karte bereits im Verein.</div>` : ''}
+
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button onclick="resolvePull('keep')" class="py-3 rounded-xl bg-fcVolt text-black text-xs font-black shadow-lg active:scale-95 transition">
+          In den Verein
+        </button>
+        <button onclick="resolvePull('sell')" class="py-3 rounded-xl bg-slate-900/90 border border-fcGold/50 text-fcGold text-xs font-black active:scale-95 transition">
+          Verkaufen (+${formatCoins(player.sellPrice)} C)
+        </button>
+      </div>
+    </div>`;
+}
+
+function resolvePull(action) {
+  if (!pendingPull) return;
+  if (action === 'keep') {
+    state.club.push({ uid: genUid(), playerId: pendingPull.id });
+    showToast(`${pendingPull.name} im Verein gespeichert!`, 'success');
+  } else {
+    state.coins += pendingPull.sellPrice;
+    AudioFX.coin();
+    showToast(`${pendingPull.name} für ${formatCoins(pendingPull.sellPrice)} Coins verkauft!`, 'success');
+  }
+  pendingPull = null;
+  saveState();
+  if (walkoutRAF) cancelAnimationFrame(walkoutRAF);
+  document.getElementById('walkout-overlay').classList.add('hidden');
+  renderCurrentTab();
+}
+
+/* ============================================================================
+   10. TAB 4: UMTAUSCH (DYNAMISCHE SBCs, ANGEPASST AN TEAM-NIVEAU)
+   ============================================================================ */
+function getDynamicSBCs() {
+  const ovr = getTeamMetrics().ovr;
+  let tierName = 'Aufbau', reqMin = 70, rewardMin = 81;
+  if (ovr >= 85) { tierName = 'Weltklasse'; reqMin = 83; rewardMin = 88; }
+  else if (ovr >= 79) { tierName = 'Profi'; reqMin = 79; rewardMin = 85; }
+  else if (ovr >= 70) { tierName = 'Fortgeschritten'; reqMin = 75; rewardMin = 83; }
+
+  const list = [
+    {
+      id: 'sbc_upgrade',
+      title: `Niveau-Upgrade (${tierName})`,
+      desc: `Angepasst an dein Team-OVR (${ovr}): Tausche 3x ${reqMin}+ gegen ein garantiertes ${rewardMin}+ Upgrade-Pack!`,
+      reqs: [{ count: 3, minOvr: reqMin }],
+      reward: { label: `${rewardMin}+ Upgrade-Pack`, min: rewardMin, max: 92, iconChance: 0.08 }
+    },
+    {
+      id: 'sbc_star',
+      title: `Star-Spieler Umtausch`,
+      desc: `Tausche 2x ${Math.max(76, reqMin + 1)}+ & 2x ${Math.max(72, reqMin - 2)}+ für einen garantierten ${Math.min(90, rewardMin + 2)}+ Star!`,
+      reqs: [{ count: 2, minOvr: Math.max(76, reqMin + 1) }, { count: 2, minOvr: Math.max(72, reqMin - 2) }],
+      reward: { label: `${Math.min(90, rewardMin + 2)}+ Star-Pack`, min: Math.min(90, rewardMin + 2), max: 93, iconChance: 0.15 }
+    },
+    {
+      id: 'sbc_legend_classic',
+      title: '★ 90+ Legenden-Pack (ICON)',
+      desc: 'Der Klassiker: Tausche 3x 80+ & 2x 85+ und ziehe garantiert eine echte 90+ Legende!',
+      reqs: [{ count: 2, minOvr: 85 }, { count: 3, minOvr: 80 }],
+      reward: { label: '90+ Legenden-Pack (Garantierte ICON)', min: 90, max: 96, iconOnly: true }
+    }
+  ];
+  return { tierName, ovr, list };
+}
+
+function renderSBCTab(el) {
+  const { tierName, ovr, list } = getDynamicSBCs();
+  el.innerHTML = `
+  <div class="p-4 space-y-3.5">
+    <div class="rounded-2xl bg-gradient-to-r from-indigo-950 to-slate-900 border border-fcCyan/40 p-3.5">
+      <div class="text-[10px] font-black text-fcCyan uppercase tracking-widest">Dynamisches Niveau aktiv</div>
+      <div class="text-sm font-black text-white mt-0.5">Stufe: ${tierName} (Team-OVR ${ovr})</div>
+      <p class="text-[11px] text-slate-300 mt-0.5">Alle Umtausch-Angebote passen sich automatisch an die Stärke deines Teams an.</p>
+    </div>
+
+    ${list.map(sbc => `
+      <div class="rounded-2xl bg-[#0f172a] border ${sbc.reward.iconOnly ? 'border-fcGold/60' : 'border-white/10'} p-4 space-y-3 shadow-lg">
+        <div>
+          <h3 class="text-sm font-black ${sbc.reward.iconOnly ? 'text-fcGold' : 'text-white'}">${sbc.title}</h3>
+          <p class="text-[11px] text-slate-400 mt-1">${sbc.desc}</p>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          ${sbc.reqs.map(r => `<span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-white/10 text-[11px] font-bold text-slate-200">${r.count}× ${r.minOvr}+ OVR</span>`).join('')}
+          <span class="px-2.5 py-1 rounded-lg bg-fcVolt/15 border border-fcVolt/30 text-[11px] font-black text-fcVolt">→ ${sbc.reward.label}</span>
+        </div>
+        <button onclick="openSBCModal('${sbc.id}')" class="w-full py-2.5 rounded-xl bg-fcVolt text-black text-xs font-black active:scale-95 transition">
+          Spieler auswählen & tauschen
+        </button>
+      </div>
+    `).join('')}
+  </div>`;
+}
+
+let sbcSelectedUids = [];
+function openSBCModal(sbcId) {
+  const { list } = getDynamicSBCs();
+  const sbc = list.find(x => x.id === sbcId);
+  if (!sbc) return;
+  sbcSelectedUids = [];
+  renderSBCModalContent(sbc);
+}
+
+function checkSBCValid(sbc, uids) {
+  const totalNeeded = sbc.reqs.reduce((a, b) => a + b.count, 0);
+  if (uids.length !== totalNeeded) return false;
+  const cards = uids.map(u => getClubItem(u)).filter(Boolean).sort((a, b) => b.ovr - a.ovr);
+  const sortedReqs = [...sbc.reqs].sort((a, b) => b.minOvr - a.minOvr);
+  let idx = 0;
+  for (const r of sortedReqs) {
+    for (let i = 0; i < r.count; i++) {
+      if (!cards[idx] || cards[idx].ovr < r.minOvr) return false;
+      idx++;
+    }
+  }
+  return true;
+}
+
+function renderSBCModalContent(sbc) {
+  const totalNeeded = sbc.reqs.reduce((a, b) => a + b.count, 0);
+  const minReq = Math.min(...sbc.reqs.map(r => r.minOvr));
+  const usedLineup = new Set([...state.lineup.filter(Boolean), state.coachSlot].filter(Boolean));
+  const eligible = state.club
+    .map(c => ({ ...PLAYER_MAP[c.playerId], uid: c.uid }))
+    .filter(p => p && p.ovr >= minReq)
+    .sort((a, b) => a.ovr - b.ovr);
+
+  const valid = checkSBCValid(sbc, sbcSelectedUids);
+
+  openModal(`
+    <div class="p-4 space-y-3 max-h-[85dvh] flex flex-col">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-black text-white">${sbc.title}</h3>
+          <div class="text-[11px] text-fcCyan font-bold">Ausgewählt: ${sbcSelectedUids.length}/${totalNeeded}</div>
+        </div>
+        <button onclick="closeModal()" class="w-7 h-7 rounded-full bg-slate-800 text-slate-300 text-xs font-bold">✕</button>
+      </div>
+      <div class="text-[10px] text-amber-300 bg-amber-950/50 border border-amber-500/30 rounded-xl px-2.5 py-1.5">
+        Hinweis: Eingetauschte Spieler verschwinden dauerhaft aus deinem Verein.
+      </div>
+      <div class="overflow-y-auto no-scrollbar space-y-1.5 flex-1 max-h-60">
+        ${eligible.length === 0
+          ? `<div class="text-center py-6 text-xs text-slate-400">Du hast aktuell keine Spieler mit mind. ${minReq}+ OVR im Verein.</div>`
+          : eligible.map(p => {
+            const sel = sbcSelectedUids.includes(p.uid);
+            const inTeam = usedLineup.has(p.uid);
+            return `
+            <button onclick="toggleSBCSelect('${sbc.id}','${p.uid}',${totalNeeded})" class="w-full flex items-center justify-between p-2 rounded-xl border transition ${sel ? 'bg-fcVolt/15 border-fcVolt' : 'bg-slate-900 border-white/5'}">
+              <div class="flex items-center gap-2">
+                <span class="px-1.5 py-0.5 rounded bg-slate-800 text-xs font-black ${p.ovr>=83?'text-fcVolt':'text-white'}">${p.ovr}</span>
+                <span class="text-xs font-bold text-white">${p.name}</span>
+                <span class="text-[10px] text-slate-400">${p.pos}</span>
+                ${inTeam ? `<span class="text-[9px] px-1.5 py-0.5 rounded bg-rose-900/80 text-rose-200 font-bold">Startelf</span>` : ''}
+              </div>
+              <span class="text-xs">${sel ? '✅' : '➕'}</span>
+            </button>`;
+          }).join('')}
+      </div>
+      <button onclick="submitSBC('${sbc.id}')" ${valid ? '' : 'disabled'} class="w-full py-2.5 rounded-xl text-xs font-black ${valid ? 'bg-fcVolt text-black' : 'bg-slate-800 text-slate-500'}">
+        Umtausch abschließen & Pack öffnen
+      </button>
+    </div>
+  `);
+}
+
+function toggleSBCSelect(sbcId, uid, max) {
+  const i = sbcSelectedUids.indexOf(uid);
+  if (i !== -1) sbcSelectedUids.splice(i, 1);
+  else if (sbcSelectedUids.length < max) sbcSelectedUids.push(uid);
+  const { list } = getDynamicSBCs();
+  renderSBCModalContent(list.find(x => x.id === sbcId));
+}
+
+function submitSBC(sbcId) {
+  const { list } = getDynamicSBCs();
+  const sbc = list.find(x => x.id === sbcId);
+  if (!sbc || !checkSBCValid(sbc, sbcSelectedUids)) return;
+
+  // Spieler dauerhaft entfernen (Anti-Schummel: Startelf-Slots werden null -> 50er-Karte)
+  sbcSelectedUids.forEach(uid => {
+    const idx = state.lineup.indexOf(uid);
+    if (idx !== -1) state.lineup[idx] = null;
+    if (state.coachSlot === uid) state.coachSlot = null;
+  });
+  state.club = state.club.filter(c => !sbcSelectedUids.includes(c.uid));
+
+  // Belohnung ziehen
+  let pool;
+  if (sbc.reward.iconOnly || (sbc.reward.iconChance && Math.random() < sbc.reward.iconChance)) {
+    pool = PLAYERS.filter(p => p.isIcon);
+  } else {
+    pool = PLAYERS.filter(p => !p.isIcon && p.ovr >= sbc.reward.min && p.ovr <= sbc.reward.max);
+  }
+  const pulled = pool[Math.floor(Math.random() * pool.length)] || PLAYERS[0];
+  state.stats.packsOpened++;
+  saveState();
+  closeModal();
+  startPackOpeningAnimation(pulled, null);
+}
+
+/* ============================================================================
+   11. TAB 5: MARKT (ALLE 236 SPIELER & TRAINER KAUFEN / VERKAUFEN)
+   ============================================================================ */
+let marketMode = 'buy'; // 'buy' | 'sell'
+let marketSearch = '';
+let marketPos = 'ALLE';
+let marketSort = 'ovr_desc';
+
+function renderMarketTab(el) {
+  const posList = ['ALLE', 'TW', 'LV', 'IV', 'RV', 'ZDM', 'ZM', 'ZOM', 'LF', 'ST', 'RF', 'TR'];
+
+  let items = marketMode === 'buy'
+    ? [...PLAYERS]
+    : state.club.map(c => ({ ...PLAYER_MAP[c.playerId], uid: c.uid })).filter(Boolean);
+
+  if (marketPos !== 'ALLE') items = items.filter(p => p.pos === marketPos);
+  if (marketSearch.trim()) {
+    const q = marketSearch.toLowerCase();
+    items = items.filter(p =>
+      p.name.toLowerCase().includes(q) ||
+      p.club.toLowerCase().includes(q) ||
+      p.league.toLowerCase().includes(q) ||
+      (NATIONS[p.nation]?.name || '').toLowerCase().includes(q)
+    );
+  }
+
+  if (marketSort === 'ovr_desc') items.sort((a, b) => b.ovr - a.ovr);
+  else if (marketSort === 'ovr_asc') items.sort((a, b) => a.ovr - b.ovr);
+  else if (marketSort === 'price_desc') items.sort((a, b) => b.price - a.price);
+  else if (marketSort === 'price_asc') items.sort((a, b) => a.price - b.price);
+
+  const visible = items.slice(0, 80); // Flüssiges Rendering
+
+  el.innerHTML = `
+  <div class="p-3.5 space-y-3">
+    <!-- Kaufen / Verkaufen Switch -->
+    <div class="grid grid-cols-2 gap-1.5 bg-slate-900 p-1 rounded-xl border border-white/10">
+      <button onclick="marketMode='buy';renderCurrentTab();" class="py-2 rounded-lg text-xs font-black transition ${marketMode==='buy' ? 'bg-fcVolt text-black' : 'text-slate-400'}">Kaufen (${PLAYERS.length})</button>
+      <button onclick="marketMode='sell';renderCurrentTab();" class="py-2 rounded-lg text-xs font-black transition ${marketMode==='sell' ? 'bg-fcVolt text-black' : 'text-slate-400'}">Mein Verein (${state.club.length})</button>
+    </div>
+
+    <!-- Suche & Sortierung -->
+    <div class="flex gap-2">
+      <input type="text" placeholder="Name, Verein, Liga..." value="${marketSearch}"
+        oninput="marketSearch=this.value;renderCurrentTab();"
+        class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-white/10 text-xs text-white focus:outline-none focus:border-fcVolt" />
+      <select onchange="marketSort=this.value;renderCurrentTab();" class="px-2.5 py-2 rounded-xl bg-slate-900 border border-white/10 text-xs text-slate-200 font-bold">
+        <option value="ovr_desc" ${marketSort==='ovr_desc'?'selected':''}>OVR ↓</option>
+        <option value="ovr_asc" ${marketSort==='ovr_asc'?'selected':''}>OVR ↑</option>
+        <option value="price_asc" ${marketSort==='price_asc'?'selected':''}>Preis ↑</option>
+        <option value="price_desc" ${marketSort==='price_desc'?'selected':''}>Preis ↓</option>
+      </select>
+    </div>
+
+    <!-- Positions-Filter -->
+    <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+      ${posList.map(pos => `
+        <button onclick="marketPos='${pos}';renderCurrentTab();" class="px-2.5 py-1 rounded-full text-[10px] font-black shrink-0 ${marketPos===pos ? 'bg-fcCyan text-black' : 'bg-slate-800 text-slate-300'}">${pos}</button>
+      `).join('')}
+    </div>
+
+    <!-- Liste -->
+    <div class="space-y-2">
+      ${visible.length === 0
+        ? `<div class="text-center py-10 text-xs text-slate-400">Keine Karten gefunden.</div>`
+        : visible.map(p => `
+          <div class="flex items-center justify-between bg-[#0f172a] border ${p.isIcon ? 'border-fcGold/40' : 'border-white/5'} rounded-2xl p-2.5">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-10 h-12 fc-shield ${getCardTierClass(p)} flex flex-col items-center justify-center shrink-0 leading-none">
+                <span class="text-xs font-black">${p.ovr}</span>
+                <span class="text-[8px] font-bold opacity-80">${p.pos}</span>
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs font-extrabold text-white truncate">${p.name} ${p.isIcon ? '★' : ''}</div>
+                <div class="text-[10px] text-slate-400 truncate">${NATIONS[p.nation]?.flag || ''} ${p.club} • ${LEAGUES[p.league] || p.league}</div>
+              </div>
+            </div>
+            ${marketMode === 'buy'
+              ? `<button onclick="buyMarketPlayer('${p.id}')" class="px-3 py-2 rounded-xl text-[11px] font-black shrink-0 active:scale-95 transition ${state.coins >= p.price ? 'bg-fcVolt text-black' : 'bg-slate-800 text-slate-500'}">
+                  ${formatCoins(p.price)} C
+                 </button>`
+              : `<button onclick="sellClubCard('${p.uid}')" class="px-3 py-2 rounded-xl bg-rose-950/80 border border-rose-500/40 text-rose-200 text-[11px] font-black shrink-0 active:scale-95">
+                  +${formatCoins(p.sellPrice)} C
+                 </button>`
+            }
+          </div>
+        `).join('')}
+      ${items.length > 80 ? `<div class="text-center text-[10px] text-slate-500 py-2">Nutze die Suche oder Positions-Filter für alle ${items.length} Ergebnisse.</div>` : ''}
+    </div>
+  </div>`;
+}
+
+function buyMarketPlayer(playerId) {
+  const p = PLAYER_MAP[playerId];
+  if (!p) return;
+  if (state.coins < p.price) { showToast('Nicht genug Coins!', 'error'); return; }
+  state.coins -= p.price;
+  state.club.push({ uid: genUid(), playerId: p.id });
+  saveState();
+  AudioFX.coin();
+  showToast(`${p.name} gekauft & in den Verein gelegt!`, 'success');
+  renderCurrentTab();
+}
+
+/* ============================================================================
+   12. MODAL HELPER & INITIALISIERUNG
+   ============================================================================ */
+function openModal(html, closableBackdrop = true) {
+  const root = document.getElementById('modal-root');
+  root.innerHTML = `<div class="w-full max-w-sm bg-[#0f172a] border border-white/15 rounded-3xl shadow-2xl overflow-hidden anim-pop" onclick="event.stopPropagation()">${html}</div>`;
+  root.onclick = closableBackdrop ? closeModal : null;
+  root.classList.remove('hidden');
+}
+
+function closeModal() {
+  document.getElementById('modal-root').classList.add('hidden');
+}
+
+// App Start
+window.onload = () => {
+  updateHeader();
+  switchTab('start');
+};
+</script>
+</body>
+</html>
